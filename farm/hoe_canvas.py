@@ -55,7 +55,7 @@ def prep(who):
             "Facing front, the blade is lifted straight above the head in row 2 and lands on the ground just below and in front of the feet in row 3. "
             "Facing back, the blade is lifted above the head in row 2 and in row 3 it lands on the ground beyond the character, partly hidden by the body. "
             "Facing left and facing right, the blade swings in an arc from behind the head (row 2) to the ground in front of the toes (row 3); "
-            "the facing-left frames are mirror images of the facing-right frames. "
+            "the facing-left frames show the same motion as the facing-right frames, turned the other way, but the light still comes from the left. "
             "The feet stay planted on the same row as the feet in row 1 (4 cells above the bottom of the frame) and stay apart about the same as in row 1. "
             "The character keeps the same size, proportions, head size, face, skin color and palette as in row 1; only the arms, the lean and the hoe change. "
             "The bodies are simple cute chibi game bodies, not detailed, modest and non-sexual. "
