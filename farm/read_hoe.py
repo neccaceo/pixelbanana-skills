@@ -5,7 +5,7 @@
 
 결과 이미지 전체를 128×128칸으로 읽고, hoe_canvas.py가 놓은 프레임 위치대로 자릅니다.
 1줄(기본 몸 대기)을 기준 그림과 맞춰 보고 가장 잘 맞는 어긋남(±3칸)을 모든 줄에 적용합니다.
-출력 프레임은 32×44: 16×32 스프라이트 영역이 (8, 8)에 오고, 위·양옆 8칸, 아래 4칸이 도구 자리입니다.
+출력 프레임은 32×48: 16×32 스프라이트 영역이 (8, 12)에 옵니다. 행동 프레임은 살색 맨 아랫줄을 대기와 맞춥니다.
 """
 import sys
 import numpy as np
@@ -13,7 +13,8 @@ from PIL import Image
 from hoe_canvas import ROOT, REF, DIRS, FW, FH, GAP, CELLS, FOOT
 
 MAG = np.array([255, 0, 255])
-OW, OH, OX, OY = 32, 44, 8, 8
+OW, OH, OX, OY = 32, 48, 8, 12
+SKIN = np.array([[252, 212, 175], [239, 167, 143]])
 ACT = sys.argv[3] if len(sys.argv) > 3 else "hoe"
 FRAMES = [f"{ACT}1", f"{ACT}2"]
 
@@ -104,12 +105,25 @@ def main(src, who):
                         out[Y, X] = (*snap(g[gy, gx, :3]), 255)
                     else:
                         drop += 1
+            dy_f = skin_bottom(padded(REF / f"{who}_base_idle_{d}.png")) - skin_bottom(out)
+            if dy_f:
+                out = np.roll(out, dy_f, 0)
+                if dy_f > 0:
+                    drop += int((out[:dy_f, :, 3] > 0).sum()); out[:dy_f] = 0
+                else:
+                    drop += int((out[dy_f:, :, 3] > 0).sum()); out[dy_f:] = 0
             ys, xs = np.where(out[..., 3] > 0)
             size = f"{xs.max() + 1 - xs.min()}x{ys.max() + 1 - ys.min()}" if len(ys) else "empty"
             feet = ys.max() + 1 - OY if len(ys) else 0
-            print(f"  {fr} {d}: {size}, feet {feet - floor:+d} rows vs idle floor, cut off {drop}")
+            print(f"  {fr} {d}: {size}, moved {dy_f:+d} rows to idle floor, lowest pixel {feet - floor:+d} rows vs idle floor, cut off {drop}")
             Image.fromarray(out.astype(np.uint8)).save(REF / f"{who}_base_{fr}_{d}.png")
     print(f"  extra colors (tool etc.): {len(extra)}")
+
+
+def skin_bottom(a):
+    m = (a[..., 3] > 0) & (np.abs(a[..., None, :3] - SKIN[None, None]).sum(-1) < 30).any(-1)
+    ys = np.nonzero(m.any(1))[0]
+    return ys.max() if len(ys) else 0
 
 
 # ── 미리보기 ──

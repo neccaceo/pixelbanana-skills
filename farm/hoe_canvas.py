@@ -28,7 +28,7 @@ LEG_ROWS, LEG_GAP = 5, 1   # 농부F 정면·뒷모습: 대기 그림 아래 5�
 ACTION = {
     "hoe": {"tool": "hoe", "no": "soil, dirt clods, motion lines",
             "do": ("using a farming hoe to till the soil, a two-frame hoeing animation, facing the same way as the frame at the top of its column. "
-                   "The hoe has a straight brown wooden handle about 13 cells long and a small gray metal blade at a right angle to the handle; "
+                   "The hoe has a straight brown wooden handle about 11 cells long and a small gray metal blade at a right angle to the handle; "
                    "the character holds the handle with both hands. "
                    "Row 2 (wind-up): the hoe is lifted high, both hands up above the head, the blade up in the air above and behind the head, "
                    "the body leaning slightly back. "
@@ -51,6 +51,10 @@ ACTION = {
 }
 
 
+GHOST = (178, 178, 192)
+FLOOR = (90, 90, 110)
+
+
 def checker(n, light, dark):
     yy, xx = np.mgrid[0:n, 0:n]
     return np.where(((xx + yy) % 2 == 0)[..., None], np.array(light, np.uint8), np.array(dark, np.uint8)).astype(np.uint8)
@@ -66,7 +70,7 @@ def prep(who, act="hoe"):
     gray = checker(CELLS, (235, 235, 235), (205, 205, 205))
     for x, y, fw, fh in rects:
         img[y:y + fh, x:x + fw] = gray[y:y + fh, x:x + fw]
-    for i, (x, y, fw, fh) in enumerate(rects[:4]):   # 1줄: 기본 몸 대기, 가운데 정렬, 발 아래 FOOT칸
+    for i, (x, y, fw, fh) in enumerate(rects[:4]):
         spr = np.asarray(Image.open(REF / f"{who}_base_idle_{DIRS[i]}.png").convert("RGBA"))
         ys, xs = np.where(spr[..., 3] > 0)
         spr = spr[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
@@ -74,7 +78,11 @@ def prep(who, act="hoe"):
         px, py = x + fw // 2 - sw // 2, y + fh - FOOT - sh
         m = spr[..., 3] > 0
         img[py:py + sh, px:px + sw][m] = spr[..., :3][m]
-        if who == "farmerF" and DIRS[i] in ("front", "back"):   # 2·3줄 다리 초안
+        for r in (1, 2):
+            gy = py + r * (FH + GAP)
+            img[gy:gy + sh, px:px + sw][m] = GHOST
+            img[y + r * (FH + GAP) + fh - FOOT, x:x + fw] = FLOOR
+        if who == "farmerF" and DIRS[i] in ("front", "back"):
             legs = spr[sh - LEG_ROWS:]
             half = sw // 2
             for r in (1, 2):
@@ -87,14 +95,17 @@ def prep(who, act="hoe"):
             "the columns are facing front (toward the viewer), facing back (away from the viewer), facing left and facing right. "
             f"Row 1 shows a game character standing still, {H} cells tall; each of its art pixels is one checker cell. "
             f"The character is {BODY[who]}. "
+            "In rows 2 and 3, each frame has a flat pale gray silhouette of the standing character, at the same place and size as in row 1, "
+            "and a dark gray floor line 4 cells above the bottom of the frame: the silhouette shows the body size and where the character stands, "
+            "and the soles of the feet rest on the row just above the floor line, exactly like in row 1. "
             "Draw this canvas again: keep row 1 exactly as it is, and in rows 2 and 3 draw the same character " + A["do"] +
             "the facing-left frames show the same motion as the facing-right frames, turned the other way, but the light still comes from the left. "
-            "The feet stay planted on the same row as the feet in row 1 (4 cells above the bottom of the frame) " + STANCE[who] +
+            "The feet stay planted on the floor line, on the same row as the feet in row 1, " + STANCE[who] + "The head stays the same size as in row 1. " +
             "The character keeps the same size, proportions, head size, face, skin color and palette as in row 1; only the arms, the lean and the " + A["tool"] + " change. "
             "The bodies are simple cute chibi game bodies, not detailed, modest and non-sexual. "
             "Keep the same lighting as row 1: front and back views are lit from the front (left and right sides shaded the same); "
             "side views are lit from the left, so the right side of the body, of each limb and of the " + A["tool"] + " is darker. "
-            "Everything stays inside its own gray frame. "
+            "Everything stays inside its own gray frame. The silhouettes and floor lines do not appear in the result. "
             "Every art pixel is exactly ONE checker cell, aligned to the checkerboard, not smaller and not larger. "
             "In the result, the checkerboard and the gray frames are replaced by one flat solid magenta #FF00FF background. "
             "Same image size, nothing else: no text, labels, numbers, borders, " + A["no"] + ", floor or shadow. "
