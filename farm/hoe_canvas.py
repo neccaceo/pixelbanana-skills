@@ -65,12 +65,12 @@ ACTION = {
                     "its curved head seen from the side with one point down; ")},
     "fish": {"tool": "fishing rod", "no": "water, waves, fish, splashes, ripples, motion lines",
              "do": ("casting a fishing rod, a two-frame casting animation, facing the same way as the frame at the top of its column. "
-                    "The fishing rod is a thin straight brown rod about 13 cells long with a small reel near the handle; "
+                    "The fishing rod is a thin straight brown rod about 10 cells long with a small reel near the handle; "
                     "a thin light gray fishing line hangs from its tip with a small red-and-white bobber at the end. "
                     "The character holds the handle with both hands. "
                     "Row 2 (wind-up): the rod is swung back over the shoulder, both hands up beside the head, the rod tip up in the air behind the head, "
                     "the line and bobber hanging short from the tip, the body leaning slightly back. "
-                    "Row 3 (cast): the rod is swung forward, the arms reach forward at chest height, the rod points forward and a little up, "
+                    "Row 3 (cast): the rod is swung forward, the arms reach forward at chest height, the rod points forward and up at about 45 degrees, "
                     "and the line hangs down from the tip with the bobber near the ground in front of the character; the body leans forward a little. "
                     "Facing front, the rod tip is up behind the head in row 2, and in row 3 the rod points toward the viewer, seen short, "
                     "with the bobber hanging just below and in front of the feet. "
