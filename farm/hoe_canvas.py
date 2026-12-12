@@ -1,12 +1,12 @@
-"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확, 곡괭이질). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
+"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확, 곡괭이질, 낚시). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
 
-  python farm/hoe_canvas.py [hoe|water|harvest|pick] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
+  python farm/hoe_canvas.py [hoe|water|harvest|pick|fish] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
 
 1줄: 기본 몸 대기(기준, 바꾸지 않음) / 2줄: 행동 1프레임 / 3줄: 행동 2프레임.
   hoe: 괭이 들어 올리기 → 내리찍기 / water: 물뿌리개 들기 → 기울여 물 붓기 / harvest: 허리 숙여 작물 잡기 → 뽑아서 가슴 앞에 들기
-  pick: 곡괭이 들어 올리기 → 내리찍기
+  pick: 곡괭이 들어 올리기 → 내리찍기 / fish: 낚싯대 뒤로 젖히기 → 앞으로 던지기
 도구가 16×32 밖으로 나가므로 프레임은 30×42칸, 발 아래 여백 4칸(정면에서 날·물이 발 앞 땅에 닿을 자리).
-결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick]
+결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish]
 """
 import sys
 import numpy as np
@@ -63,6 +63,20 @@ ACTION = {
                     "Facing back, the pickaxe head is lifted above the head in row 2 and in row 3 it hits the ground beyond the character, partly hidden by the body. "
                     "Facing left and facing right, the pickaxe swings in an arc from behind the head (row 2) to the ground in front of the toes (row 3), "
                     "its curved head seen from the side with one point down; ")},
+    "fish": {"tool": "fishing rod", "no": "water, waves, fish, splashes, ripples, motion lines",
+             "do": ("casting a fishing rod, a two-frame casting animation, facing the same way as the frame at the top of its column. "
+                    "The fishing rod is a thin straight brown rod about 13 cells long with a small reel near the handle; "
+                    "a thin light gray fishing line hangs from its tip with a small red-and-white bobber at the end. "
+                    "The character holds the handle with both hands. "
+                    "Row 2 (wind-up): the rod is swung back over the shoulder, both hands up beside the head, the rod tip up in the air behind the head, "
+                    "the line and bobber hanging short from the tip, the body leaning slightly back. "
+                    "Row 3 (cast): the rod is swung forward, the arms reach forward at chest height, the rod points forward and a little up, "
+                    "and the line hangs down from the tip with the bobber near the ground in front of the character; the body leans forward a little. "
+                    "Facing front, the rod tip is up behind the head in row 2, and in row 3 the rod points toward the viewer, seen short, "
+                    "with the bobber hanging just below and in front of the feet. "
+                    "Facing back, the rod tip is up above the head in row 2 and in row 3 the rod points away beyond the character, partly hidden by the body. "
+                    "Facing left and facing right, the rod swings from behind the head (row 2) to pointing forward in front of the body (row 3), "
+                    "the line hanging from its tip in front of the toes; ")},
     "harvest": {"tool": "turnip", "no": "soil, dirt clods, sparkles, motion lines",
                 "do": ("harvesting a crop by hand, a two-frame harvesting animation, facing the same way as the frame at the top of its column. "
                        "The crop is a turnip: a round white root with a purple top, about 4 cells wide, with three green leaves about 3 cells tall. "
