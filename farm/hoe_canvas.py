@@ -1,12 +1,13 @@
-"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확, 곡괭이질, 낚시). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
+"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확, 곡괭이질, 낚시, 도끼질). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
 
-  python farm/hoe_canvas.py [hoe|water|harvest|pick|fish] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
+  python farm/hoe_canvas.py [hoe|water|harvest|pick|fish|axe] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
 
 1줄: 기본 몸 대기(기준, 바꾸지 않음) / 2줄: 행동 1프레임 / 3줄: 행동 2프레임.
   hoe: 괭이 들어 올리기 → 내리찍기 / water: 물뿌리개 들기 → 기울여 물 붓기 / harvest: 허리 숙여 작물 잡기 → 뽑아서 가슴 앞에 들기
   pick: 곡괭이 들어 올리기 → 내리찍기 / fish: 낚싯대 뒤로 젖히기 → 앞으로 던지기
+  axe: 도끼 어깨 뒤로 젖히기 → 허리 높이로 앞을 내리치기
 도구가 16×32 밖으로 나가므로 프레임은 30×42칸, 발 아래 여백 4칸(정면에서 날·물이 발 앞 땅에 닿을 자리).
-결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish]
+결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe]
 """
 import sys
 import numpy as np
@@ -77,6 +78,19 @@ ACTION = {
                     "Facing back, the rod tip is up above the head in row 2 and in row 3 the rod points away beyond the character, partly hidden by the body. "
                     "Facing left and facing right, the rod swings from behind the head (row 2) to pointing forward in front of the body (row 3), "
                     "the line hanging from its tip in front of the toes; ")},
+    "axe": {"tool": "axe", "no": "trees, logs, wood chips, debris, motion lines",
+            "do": ("chopping wood with an axe, a two-frame chopping animation, facing the same way as the frame at the top of its column. "
+                   "The axe has a straight brown wooden handle about 10 cells long and a gray metal blade about 4 cells wide and 4 cells tall "
+                   "on one side of the top of the handle; the character holds the lower end of the handle with both hands. "
+                   "Row 2 (wind-up): the axe is swung back over one shoulder, both hands up beside the head, the blade up in the air behind the head, "
+                   "the body twisting and leaning slightly back. "
+                   "Row 3 (chop): the axe is swung forward and down hard, the arms reach straight forward at waist height, "
+                   "the handle points forward and the blade is in front of the body at waist height, its sharp edge facing forward, "
+                   "as if biting into a tree trunk just in front of the character (the tree itself is not drawn); the body leans forward a little. "
+                   "Facing front, the blade is up behind one shoulder in row 2, and in row 3 the axe points toward the viewer, seen short, "
+                   "with the blade in front of the belly. "
+                   "Facing back, the blade is up above one shoulder in row 2 and in row 3 the axe points away beyond the character, mostly hidden by the body. "
+                   "Facing left and facing right, the axe swings from behind the head (row 2) to straight forward at waist height in front of the body (row 3); ")},
     "harvest": {"tool": "turnip", "no": "soil, dirt clods, sparkles, motion lines",
                 "do": ("harvesting a crop by hand, a two-frame harvesting animation, facing the same way as the frame at the top of its column. "
                        "The crop is a turnip: a round white root with a purple top, about 4 cells wide, with three green leaves about 3 cells tall. "
