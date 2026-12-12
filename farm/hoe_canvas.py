@@ -1,6 +1,6 @@
-"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확, 곡괭이질, 낚시, 도끼질, 아이템 들기, 들고 걷기, 앉기, 검 휘두르기, 낚시 기다리기·당기기). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
+"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확, 곡괭이질, 낚시, 도끼질, 아이템 들기, 들고 걷기, 앉기, 검 휘두르기, 낚시 기다리기·당기기, 물고기 낚아 들기). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
 
-  python farm/hoe_canvas.py [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword|reel] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
+  python farm/hoe_canvas.py [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword|reel|catch] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
 
 1줄: 기본 몸 대기(기준, 바꾸지 않음) / 2줄: 행동 1프레임 / 3줄: 행동 2프레임.
   hoe: 괭이 들어 올리기 → 내리찍기 / water: 물뿌리개 들기 → 기울여 물 붓기 / harvest: 허리 숙여 작물 잡기 → 뽑아서 가슴 앞에 들기
@@ -10,8 +10,9 @@
   sit: 의자에 앉기(의자는 그리지 않음) / 바닥에 앉기. 농부F 다리 초안 없음
   sword: 검 머리 위 뒤로 들기 → 앞으로 내려 베기
   reel: 낚싯대 앞으로 내밀고 찌 기다리기 → 입질에 낚싯대 당겨 올리기 (fish 던지기 다음)
+  catch: 낚싯줄에 물고기 매달아 들어 올리기 → 한 손에 낚싯대, 한 손에 물고기 들기 (reel 다음)
 도구가 16×32 밖으로 나가므로 프레임은 30×42칸, 발 아래 여백 4칸(정면에서 날·물이 발 앞 땅에 닿을 자리).
-결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword|reel]
+결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword|reel|catch]
 """
 import sys
 import numpy as np
@@ -153,6 +154,18 @@ ACTION = {
                     "Facing front, the rod points toward the viewer, seen short, and the bobber is just below and in front of the feet. "
                     "Facing back, the rod points away beyond the character, mostly hidden by the body, the bobber hidden beyond the character. "
                     "Facing left and facing right, the rod points forward in front of the body and the bobber is in front of the toes; ")},
+    "catch": {"tool": "fishing rod and fish", "no": "water, waves, splashes, ripples, sparkles, stars, motion lines",
+              "do": ("landing a fish after fishing, two frames that follow pulling the rod, facing the same way as the frame at the top of its column. "
+                     "The fishing rod is a thin straight brown rod about 10 cells long with a small reel near the handle and a thin light gray fishing line. "
+                     "The fish is a small blue fish about 6 cells long with a lighter belly. "
+                     "Row 2 (lifted out): the character holds the rod handle with both hands near the chest and the rod points up and forward, "
+                     "the line hangs short from the rod tip and the fish dangles from the end of the line in front of the character, about at head height, "
+                     "the character looking at the fish, surprised and happy. "
+                     "Row 3 (showing the catch): the character holds the rod in one hand, resting upright against the shoulder behind, "
+                     "and holds the fish in the other hand in front of the chest, the fish lying sideways, with a big happy smile. "
+                     "Facing front, the fish dangles in front of the face in row 2 and is held in front of the chest in row 3, the rod rising behind one shoulder. "
+                     "Facing back, the fish dangles above and beyond the head in row 2 and in row 3 only the tail of the fish shows beside the body, the rod rising over one shoulder. "
+                     "Facing left and facing right, the fish dangles in front of the face in row 2 and is held in front of the chest in row 3, the rod behind the shoulder; ")},
     "harvest": {"tool": "turnip", "no": "soil, dirt clods, sparkles, motion lines",
                 "do": ("harvesting a crop by hand, a two-frame harvesting animation, facing the same way as the frame at the top of its column. "
                        "The crop is a turnip: a round white root with a purple top, about 4 cells wide, with three green leaves about 3 cells tall. "
