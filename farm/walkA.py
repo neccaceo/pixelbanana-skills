@@ -1,8 +1,9 @@
 import sys, json, subprocess, os
 from pathlib import Path
 
-LAB = Path("/home/user/pixelbanana-skills/pixelbanana/lab")
-REF = Path("/home/user/pixelbanana-skills/pixelbanana-anim/lab/Test/ref/farm")
+ROOT = Path(__file__).resolve().parent.parent
+LAB = ROOT / "pixelbanana/lab"
+REF = ROOT / "pixelbanana-anim/lab/Test/ref/farm"
 DIRS = ["front", "back", "left", "right"]
 POSES = ["fwalk1", "bwalk1", "walk1_L", "walk1"]
 FW, FH, GAP, CELLS, PX, FOOT, H = 22, 33, 2, 128, 16, 2, 29

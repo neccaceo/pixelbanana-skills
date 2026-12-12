@@ -2,7 +2,8 @@ import sys, numpy as np
 from PIL import Image
 from scipy import ndimage
 
-REF = '/home/user/pixelbanana-skills/pixelbanana-anim/lab/Test/ref/farm'
+ROOT = __import__('pathlib').Path(__file__).resolve().parent.parent
+REF = str(ROOT / 'pixelbanana-anim/lab/Test/ref/farm')
 DIRS = ['front', 'back', 'left', 'right']
 MAG = np.array([255, 0, 255])
 
@@ -88,5 +89,8 @@ def preview(who):
     print('sheet rows:', ', '.join(rows), '| gif:', ' → '.join(seq))
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2], sys.argv[3])
-    preview(sys.argv[2])
+    if sys.argv[1] == 'preview':
+        preview(sys.argv[2])
+    else:
+        main(sys.argv[1], sys.argv[2], sys.argv[3])
+        preview(sys.argv[2])
