@@ -1,11 +1,11 @@
-"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
+"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
 
-  python farm/hoe_canvas.py [hoe|water] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
+  python farm/hoe_canvas.py [hoe|water|harvest] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
 
 1줄: 기본 몸 대기(기준, 바꾸지 않음) / 2줄: 행동 1프레임 / 3줄: 행동 2프레임.
-  hoe: 괭이 들어 올리기 → 내리찍기 / water: 물뿌리개 들기 → 기울여 물 붓기
+  hoe: 괭이 들어 올리기 → 내리찍기 / water: 물뿌리개 들기 → 기울여 물 붓기 / harvest: 허리 숙여 작물 잡기 → 뽑아서 가슴 앞에 들기
 도구가 16×32 밖으로 나가므로 프레임은 30×42칸, 발 아래 여백 4칸(정면에서 날·물이 발 앞 땅에 닿을 자리).
-결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water]
+결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest]
 """
 import sys
 import numpy as np
@@ -48,6 +48,19 @@ ACTION = {
                      "Facing back, the can is mostly hidden by the body, only the spout and an edge of the can show beside the body, "
                      "and in row 3 the water falls on the ground beyond the character. "
                      "Facing left and facing right, the can is held in front of the body with the spout pointing forward, and in row 3 the water falls in front of the toes; ")},
+    "harvest": {"tool": "turnip", "no": "soil, dirt clods, sparkles, motion lines",
+                "do": ("harvesting a crop by hand, a two-frame harvesting animation, facing the same way as the frame at the top of its column. "
+                       "The crop is a turnip: a round white root with a purple top, about 4 cells wide, with three green leaves about 3 cells tall. "
+                       "Row 2 (grab): the character bends forward at the waist, keeping the legs straight, and reaches down with both hands "
+                       "to grab the turnip's leaves; the turnip is still in the ground just in front of the feet, only its leaves and purple top showing. "
+                       "Row 3 (pull up): the character stands up straight again and holds the pulled-up turnip with both hands in front of the chest, "
+                       "the whole root and leaves visible, with a happy face. "
+                       "Facing front, the head and shoulders dip toward the viewer in row 2 and the hands reach the turnip just below and in front of the feet; "
+                       "in row 3 the turnip is held in front of the chest. "
+                       "Facing back, the back bends forward and the head dips in row 2, the turnip hidden beyond the character; "
+                       "in row 3 only the turnip's leaves show above the shoulder or beside the body. "
+                       "Facing left and facing right, the body folds forward over the turnip in front of the toes in row 2, and in row 3 the turnip "
+                       "is held in front of the chest, a little forward of the body; ")},
 }
 
 
