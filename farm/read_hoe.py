@@ -1,7 +1,7 @@
 """도구 행동(괭이질, 물뿌리개) Gemini 결과 읽기 (numpy·PIL만 사용).
 
-  python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe]   → sprites/{who}_base_{행동}{1,2}_{방향}.png, 시트, GIF
-  python farm/read_hoe.py preview <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe]
+  python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe|hold]   → sprites/{who}_base_{행동}{1,2}_{방향}.png, 시트, GIF
+  python farm/read_hoe.py preview <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe|hold]
 
 결과 이미지 전체를 128×128칸으로 읽고, hoe_canvas.py가 놓은 프레임 위치대로 자릅니다.
 1줄(기본 몸 대기)을 기준 그림과 맞춰 보고 가장 잘 맞는 어긋남(±3칸)을 모든 줄에 적용합니다.
