@@ -163,9 +163,9 @@ ACTION = {
                      "the character looking at the fish, surprised and happy. "
                      "Row 3 (showing the catch): the character holds the rod in one hand, resting upright against the shoulder behind, "
                      "and holds the fish in the other hand in front of the chest, the fish lying sideways, with a big happy smile. "
-                     "Facing front, the fish dangles in front of the face in row 2 and is held in front of the chest in row 3, the rod rising behind one shoulder. "
+                     "Facing front, the fish dangles beside the face, not covering it, in row 2 and is held in front of the chest in row 3, the rod rising behind one shoulder. "
                      "Facing back, the fish dangles above and beyond the head in row 2 and in row 3 only the tail of the fish shows beside the body, the rod rising over one shoulder. "
-                     "Facing left and facing right, the fish dangles in front of the face in row 2 and is held in front of the chest in row 3, the rod behind the shoulder; ")},
+                     "Facing left and facing right, the fish dangles in front of the face, a little away from it, in row 2 and is held in front of the chest in row 3, the rod behind the shoulder; ")},
     "harvest": {"tool": "turnip", "no": "soil, dirt clods, sparkles, motion lines",
                 "do": ("harvesting a crop by hand, a two-frame harvesting animation, facing the same way as the frame at the top of its column. "
                        "The crop is a turnip: a round white root with a purple top, about 4 cells wide, with three green leaves about 3 cells tall. "
