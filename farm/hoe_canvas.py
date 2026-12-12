@@ -281,7 +281,7 @@ def prep(who, act="hoe"):
             "The character keeps the same size, proportions, head size, face, skin color and palette as in row 1; " + A.get("change", "only the arms, the lean and the " + A["tool"] + " change. ") +
             "The bodies are simple cute chibi game bodies, not detailed, modest and non-sexual. "
             "Keep the same lighting as row 1: front and back views are lit from the front (left and right sides shaded the same); "
-            "side views are lit from the left, so the right side of the body, of each limb" + ("" if A.get("change") else " and of the " + A["tool"]) + " is darker. " +
+            "side views are lit from the left, so the right side of the body" + (" and of each limb" if A.get("change") else ", of each limb and of the " + A["tool"]) + " is darker. " +
             "Everything stays inside its own gray frame. The silhouettes and floor lines do not appear in the result. "
             "Every art pixel is exactly ONE checker cell, aligned to the checkerboard, not smaller and not larger. "
             "In the result, the checkerboard and the gray frames are replaced by one flat solid magenta #FF00FF background. "
