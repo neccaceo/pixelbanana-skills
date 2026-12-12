@@ -1,6 +1,6 @@
-"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확, 곡괭이질, 낚시, 도끼질, 아이템 들기, 들고 걷기, 앉기, 검 휘두르기, 낚시 기다리기·당기기, 물고기 낚아 들기, 씨 뿌리기, 먹기·마시기). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
+"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확, 곡괭이질, 낚시, 도끼질, 아이템 들기, 들고 걷기, 앉기, 검 휘두르기, 낚시 기다리기·당기기, 물고기 낚아 들기, 씨 뿌리기, 먹기·마시기, 피격). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
 
-  python farm/hoe_canvas.py [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword|reel|catch|sow|eat] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
+  python farm/hoe_canvas.py [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword|reel|catch|sow|eat|hurt] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
 
 1줄: 기본 몸 대기(기준, 바꾸지 않음) / 2줄: 행동 1프레임 / 3줄: 행동 2프레임.
   hoe: 괭이 들어 올리기 → 내리찍기 / water: 물뿌리개 들기 → 기울여 물 붓기 / harvest: 허리 숙여 작물 잡기 → 뽑아서 가슴 앞에 들기
@@ -13,8 +13,9 @@
   catch: 낚싯줄에 물고기 매달아 들어 올리기 → 한 손에 낚싯대, 한 손에 물고기 들기 (reel 다음)
   sow: 씨 주머니에서 씨 한 줌 쥐기 → 앞 땅에 흩뿌리기
   eat: 2줄 빵 한 입 먹기 · 3줄 병 들고 마시기
+  hurt: 맞고 움찔하며 뒤로 젖히기 → 엉덩방아 찧고 어질어질. 농부F 다리 초안 없음
 도구가 16×32 밖으로 나가므로 프레임은 30×42칸, 발 아래 여백 4칸(정면에서 날·물이 발 앞 땅에 닿을 자리).
-결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword|reel|catch|sow|eat]
+결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword|reel|catch|sow|eat|hurt]
 """
 import sys
 import numpy as np
@@ -188,6 +189,18 @@ ACTION = {
                    "Facing back, the back of the head is seen, the hands and the bread are hidden in front of the face in row 2, "
                    "and in row 3 only the bottom of the bottle shows above one side of the head, the head tilted back. "
                    "Facing left and facing right, the bread or the bottle is held at the mouth in front of the face; ")},
+    "hurt": {"tool": "arms", "no": "stars, birds, sweat drops, blood, impact bursts, sparkles, motion lines", "noleg": True,
+             "feet": ("In row 2 the feet stay on the floor line, a little apart. "
+                      "In row 3 the bottom and the legs rest on the floor line; the standing silhouette there only shows the body size. "
+                      "The pose is cartoonish and harmless, with no wounds. "),
+             "do": ("getting hurt, two frames, facing the same way as the frame at the top of its column. "
+                    "Row 2 (hit): the character has just been hit from the front and flinches backward: the upper body and head jerk back, "
+                    "both arms fly up and out a little, the eyes are squeezed shut, the mouth open in an 'ouch' face, the knees slightly bent. "
+                    "Row 3 (knocked down): the character has fallen and sits on the ground, leaning back on both hands behind the hips, "
+                    "the legs stretched out forward, dazed, with spiral or cross-shaped eyes. "
+                    "Facing front, the body leans back away from the viewer in row 2, and in row 3 the legs point toward the viewer, seen short. "
+                    "Facing back, the head and back tip back toward the viewer in row 2, and in row 3 the back and the back of the head are seen, the legs hidden in front of the body. "
+                    "Facing left and facing right, the body leans back away from the facing direction in row 2, and in row 3 the legs stretch out forward along the floor; ")},
     "harvest": {"tool": "turnip", "no": "soil, dirt clods, sparkles, motion lines",
                 "do": ("harvesting a crop by hand, a two-frame harvesting animation, facing the same way as the frame at the top of its column. "
                        "The crop is a turnip: a round white root with a purple top, about 4 cells wide, with three green leaves about 3 cells tall. "
