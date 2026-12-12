@@ -1,14 +1,15 @@
-"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확, 곡괭이질, 낚시, 도끼질, 아이템 들기, 들고 걷기). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
+"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확, 곡괭이질, 낚시, 도끼질, 아이템 들기, 들고 걷기, 앉기). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
 
-  python farm/hoe_canvas.py [hoe|water|harvest|pick|fish|axe|hold|carry] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
+  python farm/hoe_canvas.py [hoe|water|harvest|pick|fish|axe|hold|carry|sit] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
 
 1줄: 기본 몸 대기(기준, 바꾸지 않음) / 2줄: 행동 1프레임 / 3줄: 행동 2프레임.
   hoe: 괭이 들어 올리기 → 내리찍기 / water: 물뿌리개 들기 → 기울여 물 붓기 / harvest: 허리 숙여 작물 잡기 → 뽑아서 가슴 앞에 들기
   pick: 곡괭이 들어 올리기 → 내리찍기 / fish: 낚싯대 뒤로 젖히기 → 앞으로 던지기
   axe: 도끼 어깨 뒤로 젖히기 → 허리 높이로 앞을 내리치기 / hold: 도구가 아닌 물건 들기(정면·뒤 머리 위, 옆 가슴 앞), 2줄 순무 · 3줄 물고기
   carry: 물건 들고 걷기 A → B. 2·3줄 실루엣과 다리 초안은 기본 몸 걷기 A·B에서 가져옴(두 캐릭터, 4방향)
+  sit: 의자에 앉기(의자는 그리지 않음) / 바닥에 앉기. 농부F 다리 초안 없음
 도구가 16×32 밖으로 나가므로 프레임은 30×42칸, 발 아래 여백 4칸(정면에서 날·물이 발 앞 땅에 닿을 자리).
-결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe|hold|carry]
+결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe|hold|carry|sit]
 """
 import sys
 import numpy as np
@@ -113,6 +114,19 @@ ACTION = {
                      "facing left and facing right, the turnip is held with both hands in front of the chest, a little forward of the body, elbows bent. "
                      "Only the legs walk: row 2 is the first walking step and row 3 is the second step, with the legs swapped. "
                      "In the facing-left and facing-right frames, ")},
+    "sit": {"tool": "legs", "no": "chairs, stools, benches, seats, cushions, sparkles, motion lines", "noleg": True,
+            "feet": ("The standing silhouettes only show the body size; the sitting body is lower. Nothing is drawn under the character. "
+                     "In row 2 the soles of the feet rest on the floor line; in row 3 the bottom and the legs rest on the floor line. "
+                     "The knees stay together and the pose is relaxed and modest. "),
+            "do": ("sitting down, two sitting poses, facing the same way as the frame at the top of its column. "
+                   "Row 2 (sitting on a chair): the character sits on a seat about 6 cells high that is NOT drawn (it will be added later as a separate object), "
+                   "so the hips float in the air at seat height: the thighs go forward level, the lower legs hang straight down, "
+                   "and the feet rest flat on the floor line; the hands rest on the knees and the back is straight. "
+                   "Row 3 (sitting on the ground): the character sits directly on the floor line with the legs stretched out forward together, "
+                   "the hands resting on the ground beside the hips, the back straight. "
+                   "Facing front, the knees and feet point toward the viewer, the thighs seen short, and in row 3 the legs are seen short coming toward the viewer. "
+                   "Facing back, the back and the back of the head are seen, the legs mostly hidden in front of the body. "
+                   "Facing left and facing right, the body is seen from the side with the knees and legs pointing forward; ")},
     "harvest": {"tool": "turnip", "no": "soil, dirt clods, sparkles, motion lines",
                 "do": ("harvesting a crop by hand, a two-frame harvesting animation, facing the same way as the frame at the top of its column. "
                        "The crop is a turnip: a round white root with a purple top, about 4 cells wide, with three green leaves about 3 cells tall. "
@@ -171,7 +185,7 @@ def prep(who, act="hoe"):
         for r in (1, 2):
             gy = py + r * (FH + GAP)
             img[gy:gy + sh, px:px + sw][m] = GHOST
-        if who == "farmerF" and DIRS[i] in ("front", "back"):
+        if who == "farmerF" and DIRS[i] in ("front", "back") and not A.get("noleg"):
             legs = spr[sh - LEG_ROWS:]
             half = sw // 2
             for r in (1, 2):
@@ -189,7 +203,7 @@ def prep(who, act="hoe"):
             "and the soles of the feet rest on the row just above the floor line, exactly like in row 1. "
             "Draw this canvas again: keep row 1 exactly as it is, and in rows 2 and 3 draw the same character " + A["do"] +
             "the facing-left frames show the same motion as the facing-right frames, turned the other way, but the light still comes from the left. "
-            + ("The grounded foot stays on the floor line, on the same row as the feet in row 1, " if A.get("walk") else "The feet stay planted on the floor line, on the same row as the feet in row 1, ") + (WALK_STANCE if A.get("walk") else STANCE[who]) + "The head stays the same size as in row 1. " +
+            + (A["feet"] if A.get("feet") else ("The grounded foot stays on the floor line, on the same row as the feet in row 1, " if A.get("walk") else "The feet stay planted on the floor line, on the same row as the feet in row 1, ") + (WALK_STANCE if A.get("walk") else STANCE[who])) + "The head stays the same size as in row 1. " +
             "The character keeps the same size, proportions, head size, face, skin color and palette as in row 1; only the arms, the lean and the " + A["tool"] + " change. "
             "The bodies are simple cute chibi game bodies, not detailed, modest and non-sexual. "
             "Keep the same lighting as row 1: front and back views are lit from the front (left and right sides shaded the same); "
