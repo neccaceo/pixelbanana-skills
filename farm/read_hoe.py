@@ -1,11 +1,11 @@
-"""괭이질 Gemini 결과 읽기 (numpy·PIL만 사용).
+"""도구 행동(괭이질, 물뿌리개) Gemini 결과 읽기 (numpy·PIL만 사용).
 
-  python farm/read_hoe.py <결과.png> <farmerM|farmerF>   → sprites/{who}_base_hoe{1,2}_{방향}.png, 시트, GIF
-  python farm/read_hoe.py preview <farmerM|farmerF>
+  python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water]   → sprites/{who}_base_{행동}{1,2}_{방향}.png, 시트, GIF
+  python farm/read_hoe.py preview <farmerM|farmerF> [hoe|water]
 
 결과 이미지 전체를 128×128칸으로 읽고, hoe_canvas.py가 놓은 프레임 위치대로 자릅니다.
 1줄(기본 몸 대기)을 기준 그림과 맞춰 보고 가장 잘 맞는 어긋남(±3칸)을 모든 줄에 적용합니다.
-출력 프레임은 32×44: 16×32 스프라이트 영역이 (8, 8)에 오고, 위·양옆 8칸, 아래 4칸이 괭이 자리입니다.
+출력 프레임은 32×44: 16×32 스프라이트 영역이 (8, 8)에 오고, 위·양옆 8칸, 아래 4칸이 도구 자리입니다.
 """
 import sys
 import numpy as np
@@ -14,7 +14,8 @@ from hoe_canvas import ROOT, REF, DIRS, FW, FH, GAP, CELLS, FOOT
 
 MAG = np.array([255, 0, 255])
 OW, OH, OX, OY = 32, 44, 8, 8
-FRAMES = ["hoe1", "hoe2"]
+ACT = sys.argv[3] if len(sys.argv) > 3 else "hoe"
+FRAMES = [f"{ACT}1", f"{ACT}2"]
 
 
 def load(p):
@@ -108,7 +109,7 @@ def main(src, who):
             feet = ys.max() + 1 - OY if len(ys) else 0
             print(f"  {fr} {d}: {size}, feet {feet - floor:+d} rows vs idle floor, cut off {drop}")
             Image.fromarray(out.astype(np.uint8)).save(REF / f"{who}_base_{fr}_{d}.png")
-    print(f"  extra colors (hoe etc.): {len(extra)}")
+    print(f"  extra colors (tool etc.): {len(extra)}")
 
 
 # ── 미리보기 ──
@@ -124,15 +125,15 @@ def preview(who):
     rows = ["idle"] + FRAMES
     strips = {ph: np.concatenate([padded(REF / f"{who}_base_{ph}_{d}.png") for d in DIRS], 1) for ph in rows}
     sheet = np.concatenate([strips[ph] for ph in rows], 0).astype(np.uint8)
-    Image.fromarray(sheet).save(REF / f"{who}_base_hoe_sheet.png")
+    Image.fromarray(sheet).save(REF / f"{who}_base_{ACT}_sheet.png")
 
     def onbg(a, k):
         im = Image.fromarray(a.astype(np.uint8)); bg = Image.new("RGBA", (im.width * k, im.height * k), (110, 113, 128, 255))
         bg.alpha_composite(im.resize(bg.size, Image.NEAREST)); return bg
-    onbg(sheet, 8).save(REF / f"{who}_base_hoe_sheet_x8.png")
-    seq, dur = ["idle", "hoe1", "hoe2", "hoe2"], [300, 260, 160, 260]
+    onbg(sheet, 8).save(REF / f"{who}_base_{ACT}_sheet_x8.png")
+    seq, dur = ["idle"] + FRAMES + FRAMES[1:], [300, 260, 160, 260]
     fr = [onbg(strips[ph], 6).convert("RGB").quantize(64) for ph in seq]
-    fr[0].save(REF / f"{who}_base_hoe_preview.gif", save_all=True, append_images=fr[1:], duration=dur, loop=0)
+    fr[0].save(REF / f"{who}_base_{ACT}_preview.gif", save_all=True, append_images=fr[1:], duration=dur, loop=0)
     print("sheet rows:", ", ".join(rows), "| gif:", " → ".join(seq))
 
 

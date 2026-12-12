@@ -1,8 +1,11 @@
-"""괭이질 Gemini 캔버스. 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
+"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
 
-1줄: 기본 몸 대기(기준, 바꾸지 않음) / 2줄: 괭이 들어 올리기 / 3줄: 괭이 내리찍기.
-괭이가 16×32 밖으로 나가므로 프레임은 30×42칸, 발 아래 여백 4칸(정면에서 날이 발 앞 땅에 닿을 자리).
-결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF>
+  python farm/hoe_canvas.py [hoe|water] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
+
+1줄: 기본 몸 대기(기준, 바꾸지 않음) / 2줄: 행동 1프레임 / 3줄: 행동 2프레임.
+  hoe: 괭이 들어 올리기 → 내리찍기 / water: 물뿌리개 들기 → 기울여 물 붓기
+도구가 16×32 밖으로 나가므로 프레임은 30×42칸, 발 아래 여백 4칸(정면에서 날·물이 발 앞 땅에 닿을 자리).
+결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water]
 """
 import sys
 import numpy as np
@@ -18,6 +21,30 @@ BODY = {"farmerM": "a bald chibi farm boy base body: light skin, smooth round ba
 STANCE = {"farmerM": "and stay apart about the same as in row 1. ",
           "farmerF": ("and are clearly apart, in a medium stance: a visible gap of about 3 cells between the feet and between the knees, "
                       "a little narrower than the shoulders; a bit narrower than a wide boyish stance, but the legs do not touch and are not close together. ")}
+ACTION = {
+    "hoe": {"tool": "hoe", "no": "soil, dirt clods, motion lines",
+            "do": ("using a farming hoe to till the soil, a two-frame hoeing animation, facing the same way as the frame at the top of its column. "
+                   "The hoe has a straight brown wooden handle about 13 cells long and a small gray metal blade at a right angle to the handle; "
+                   "the character holds the handle with both hands. "
+                   "Row 2 (wind-up): the hoe is lifted high, both hands up above the head, the blade up in the air above and behind the head, "
+                   "the body leaning slightly back. "
+                   "Row 3 (strike): the hoe is swung down hard, the arms reach forward and down, the blade digs into the ground just in front of the feet, "
+                   "the body leans forward and the knees bend a little. "
+                   "Facing front, the blade is lifted straight above the head in row 2 and lands on the ground just below and in front of the feet in row 3. "
+                   "Facing back, the blade is lifted above the head in row 2 and in row 3 it lands on the ground beyond the character, partly hidden by the body. "
+                   "Facing left and facing right, the blade swings in an arc from behind the head (row 2) to the ground in front of the toes (row 3); ")},
+    "water": {"tool": "watering can", "no": "soil, puddles, splashes, sparkles, motion lines",
+              "do": ("watering the soil with a watering can, a two-frame watering animation, facing the same way as the frame at the top of its column. "
+                     "The watering can is a small round light blue-gray metal can about 7 cells wide and 6 cells tall, with a long thin spout and a handle on top; "
+                     "the character holds the handle with one hand and steadies the can with the other hand. "
+                     "Row 2 (lift): the can is held level in front of the belly, arms bent, the spout pointing forward, no water yet. "
+                     "Row 3 (pour): the can is tilted forward and down, the spout points at the ground, and a short stream of light blue water drops "
+                     "falls from the spout to the ground in front of the feet; the body leans forward a little. "
+                     "Facing front, the can is held in front of the belly with the spout toward the viewer, and in row 3 the water falls just below and in front of the feet. "
+                     "Facing back, the can is mostly hidden by the body, only the spout and an edge of the can show beside the body, "
+                     "and in row 3 the water falls on the ground beyond the character. "
+                     "Facing left and facing right, the can is held in front of the body with the spout pointing forward, and in row 3 the water falls in front of the toes; ")},
+}
 
 
 def checker(n, light, dark):
@@ -25,8 +52,9 @@ def checker(n, light, dark):
     return np.where(((xx + yy) % 2 == 0)[..., None], np.array(light, np.uint8), np.array(dark, np.uint8)).astype(np.uint8)
 
 
-def prep(who):
-    name = f"hoe_{who}"
+def prep(who, act="hoe"):
+    A = ACTION[act]
+    name = f"{act}_{who}"
     w, h = 4 * FW + 3 * GAP, 3 * FH + 2 * GAP
     x0, y0 = (CELLS - w) // 2, (CELLS - h) // 2
     rects = [(x0 + c * (FW + GAP), y0 + r * (FH + GAP), FW, FH) for r in range(3) for c in range(4)]
@@ -47,27 +75,17 @@ def prep(who):
             "the columns are facing front (toward the viewer), facing back (away from the viewer), facing left and facing right. "
             f"Row 1 shows a game character standing still, {H} cells tall; each of its art pixels is one checker cell. "
             f"The character is {BODY[who]}. "
-            "Draw this canvas again: keep row 1 exactly as it is, and in rows 2 and 3 draw the same character using a farming hoe to till the soil, "
-            "a two-frame hoeing animation, facing the same way as the frame at the top of its column. "
-            "The hoe has a straight brown wooden handle about 13 cells long and a small gray metal blade at a right angle to the handle; "
-            "the character holds the handle with both hands. "
-            "Row 2 (wind-up): the hoe is lifted high, both hands up above the head, the blade up in the air above and behind the head, "
-            "the body leaning slightly back. "
-            "Row 3 (strike): the hoe is swung down hard, the arms reach forward and down, the blade digs into the ground just in front of the feet, "
-            "the body leans forward and the knees bend a little. "
-            "Facing front, the blade is lifted straight above the head in row 2 and lands on the ground just below and in front of the feet in row 3. "
-            "Facing back, the blade is lifted above the head in row 2 and in row 3 it lands on the ground beyond the character, partly hidden by the body. "
-            "Facing left and facing right, the blade swings in an arc from behind the head (row 2) to the ground in front of the toes (row 3); "
+            "Draw this canvas again: keep row 1 exactly as it is, and in rows 2 and 3 draw the same character " + A["do"] +
             "the facing-left frames show the same motion as the facing-right frames, turned the other way, but the light still comes from the left. "
             "The feet stay planted on the same row as the feet in row 1 (4 cells above the bottom of the frame) " + STANCE[who] +
-            "The character keeps the same size, proportions, head size, face, skin color and palette as in row 1; only the arms, the lean and the hoe change. "
+            "The character keeps the same size, proportions, head size, face, skin color and palette as in row 1; only the arms, the lean and the " + A["tool"] + " change. "
             "The bodies are simple cute chibi game bodies, not detailed, modest and non-sexual. "
             "Keep the same lighting as row 1: front and back views are lit from the front (left and right sides shaded the same); "
-            "side views are lit from the left, so the right side of the body, of each limb and of the hoe is darker. "
+            "side views are lit from the left, so the right side of the body, of each limb and of the " + A["tool"] + " is darker. "
             "Everything stays inside its own gray frame. "
             "Every art pixel is exactly ONE checker cell, aligned to the checkerboard, not smaller and not larger. "
             "In the result, the checkerboard and the gray frames are replaced by one flat solid magenta #FF00FF background. "
-            "Same image size, nothing else: no text, labels, numbers, borders, soil, dirt clods, motion lines, floor or shadow. "
+            "Same image size, nothing else: no text, labels, numbers, borders, " + A["no"] + ", floor or shadow. "
             "1-cell dark outline, limited palette, no anti-aliasing, no gradients.")
     out = ROOT / "farm/canvas"
     Image.fromarray(np.repeat(np.repeat(img, PX, 0), PX, 1)).save(out / f"{name}.png", optimize=True)
@@ -76,5 +94,6 @@ def prep(who):
 
 
 if __name__ == "__main__":
+    act = next((a for a in sys.argv[1:] if a in ACTION), "hoe")
     for w in [a for a in sys.argv[1:] if a in BODY] or list(BODY):
-        prep(w)
+        prep(w, act)
