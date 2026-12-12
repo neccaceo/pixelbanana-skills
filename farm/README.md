@@ -1,4 +1,4 @@
-# farm 걷기 프레임
+# farm 걷기·행동 프레임
 
 농부M(`farmerM`, 예전 농부)과 농부F(`farmerF`, 예전 보리)의 16×32 걷기 스프라이트. 대기 → A → 대기 → B 순서로 반복합니다.
 
@@ -6,6 +6,7 @@
 
 - `sprites/`: 결과물. `{farmerM,farmerF}_{idle,walkA,walkB}_{front,back,left,right}.png`, 시트, GIF
   - 속옷만 입은 대머리 기본 몸: `{farmerM,farmerF}_base_{idle,walkA,walkB}_{방향}.png`
+  - 기본 몸 괭이질: `{farmerM,farmerF}_base_{hoe1,hoe2}_{방향}.png` (32×44, 16×32 영역이 (8, 8)에 옴. hoe1 들어 올리기, hoe2 내리찍기)
 - `canvas/`: Gemini에 올린 캔버스와 프롬프트
 
 ## 스크립트 (저장소 루트에서 실행)
@@ -19,6 +20,8 @@
 | `python farm/base_body.py` | 농부M 옷 입은 프레임에서 기본 몸(대머리, 속옷) 만들기. 농부F는 상체에 상의 띠를 더하고 다리는 농부F 원래 프레임에서 가져옴 |
 | `python farm/base_canvas.py [idle\|walkA\|walkB]` | 기본 몸 Gemini 캔버스 `canvas/base_{fr}.png`. 4줄: 농부M 옷, 농부M 초안, 농부F 옷, 농부F 초안 |
 | `python farm/read_walk.py <Gemini 결과.png> base <idle\|walkA\|walkB>` | 기본 몸 결과 읽기 → 두 캐릭터의 `sprites/{who}_base_{fr}_{방향}.png` |
+| `python farm/hoe_canvas.py [farmerM\|farmerF]` | 괭이질 캔버스 `canvas/hoe_{who}.png`. 캐릭터당 한 장, 3줄: 기본 몸 대기(기준), 괭이 들어 올리기, 내리찍기. 프레임 30×42칸, 발 아래 4칸 |
+| `python farm/read_hoe.py <Gemini 결과.png> <farmerM\|farmerF>` | 괭이질 결과 읽기 → `sprites/{who}_base_{hoe1,hoe2}_{방향}.png`, 시트·GIF. numpy·PIL만 사용 |
 | `python farm/front_light.py <farmerM\|farmerF>` | 정면·뒷모습 옷 음영을 정면광(좌우 대칭)으로 |
 
 `walk.py`, `base_canvas.py`는 `PIXELBANANA_WORK=$PWD/pixelbanana/lab/Test` 환경 변수와 함께 실행합니다.

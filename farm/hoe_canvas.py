@@ -1,0 +1,77 @@
+"""괭이질 Gemini 캔버스. 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
+
+1줄: 기본 몸 대기(기준, 바꾸지 않음) / 2줄: 괭이 들어 올리기 / 3줄: 괭이 내리찍기.
+괭이가 16×32 밖으로 나가므로 프레임은 30×42칸, 발 아래 여백 4칸(정면에서 날이 발 앞 땅에 닿을 자리).
+결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF>
+"""
+import sys
+import numpy as np
+from pathlib import Path
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+REF = ROOT / "farm/sprites"
+DIRS = ["front", "back", "left", "right"]
+FW, FH, GAP, CELLS, PX, FOOT, H = 30, 42, 1, 128, 16, 4, 29
+BODY = {"farmerM": "a bald chibi farm boy base body: light skin, smooth round bald head, barefoot, wearing white briefs only",
+        "farmerF": "a bald chibi farm girl base body: light skin, smooth round bald head, barefoot, wearing a plain white sports top and white shorts-style briefs only"}
+
+
+def checker(n, light, dark):
+    yy, xx = np.mgrid[0:n, 0:n]
+    return np.where(((xx + yy) % 2 == 0)[..., None], np.array(light, np.uint8), np.array(dark, np.uint8)).astype(np.uint8)
+
+
+def prep(who):
+    name = f"hoe_{who}"
+    w, h = 4 * FW + 3 * GAP, 3 * FH + 2 * GAP
+    x0, y0 = (CELLS - w) // 2, (CELLS - h) // 2
+    rects = [(x0 + c * (FW + GAP), y0 + r * (FH + GAP), FW, FH) for r in range(3) for c in range(4)]
+    img = checker(CELLS, (255, 64, 255), (200, 0, 200))       # gcanvas.py와 같은 색 (scipy 없이 그림)
+    gray = checker(CELLS, (235, 235, 235), (205, 205, 205))
+    for i, (x, y, fw, fh) in enumerate(rects):
+        img[y:y + fh, x:x + fw] = gray[y:y + fh, x:x + fw]
+        if i < 4:   # 1줄: 기본 몸 대기, 가운데 정렬, 발 아래 FOOT칸
+            spr = np.asarray(Image.open(REF / f"{who}_base_idle_{DIRS[i]}.png").convert("RGBA"))
+            ys, xs = np.where(spr[..., 3] > 0)
+            spr = spr[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+            sh, sw = spr.shape[:2]
+            px, py = x + fw // 2 - sw // 2, y + fh - FOOT - sh
+            m = spr[..., 3] > 0
+            img[py:py + sh, px:px + sw][m] = spr[..., :3][m]
+    text = (f"The attached image is a pixel art canvas: a {CELLS} x {CELLS} grid of square cells, each cell exactly {PX} x {PX} px, "
+            f"drawn as a magenta checkerboard so that every cell is visible. It has 12 light gray frames of {FW} x {FH} cells in 3 rows of 4: "
+            "the columns are facing front (toward the viewer), facing back (away from the viewer), facing left and facing right. "
+            f"Row 1 shows a game character standing still, {H} cells tall; each of its art pixels is one checker cell. "
+            f"The character is {BODY[who]}. "
+            "Draw this canvas again: keep row 1 exactly as it is, and in rows 2 and 3 draw the same character using a farming hoe to till the soil, "
+            "a two-frame hoeing animation, facing the same way as the frame at the top of its column. "
+            "The hoe has a straight brown wooden handle about 13 cells long and a small gray metal blade at a right angle to the handle; "
+            "the character holds the handle with both hands. "
+            "Row 2 (wind-up): the hoe is lifted high, both hands up above the head, the blade up in the air above and behind the head, "
+            "the body leaning slightly back. "
+            "Row 3 (strike): the hoe is swung down hard, the arms reach forward and down, the blade digs into the ground just in front of the feet, "
+            "the body leans forward and the knees bend a little. "
+            "Facing front, the blade is lifted straight above the head in row 2 and lands on the ground just below and in front of the feet in row 3. "
+            "Facing back, the blade is lifted above the head in row 2 and in row 3 it lands on the ground beyond the character, partly hidden by the body. "
+            "Facing left and facing right, the blade swings in an arc from behind the head (row 2) to the ground in front of the toes (row 3); "
+            "the facing-left frames are mirror images of the facing-right frames. "
+            "The feet stay planted on the same row as the feet in row 1 (4 cells above the bottom of the frame) and stay apart about the same as in row 1. "
+            "The character keeps the same size, proportions, head size, face, skin color and palette as in row 1; only the arms, the lean and the hoe change. "
+            "The bodies are simple cute chibi game bodies, not detailed, modest and non-sexual. "
+            "Keep the same lighting as row 1: front and back views are lit from the front (left and right sides shaded the same); "
+            "side views are lit from the left, so the right side of the body, of each limb and of the hoe is darker. "
+            "Everything stays inside its own gray frame. "
+            "Every art pixel is exactly ONE checker cell, aligned to the checkerboard, not smaller and not larger. "
+            "In the result, the checkerboard and the gray frames are replaced by one flat solid magenta #FF00FF background. "
+            "Same image size, nothing else: no text, labels, numbers, borders, soil, dirt clods, motion lines, floor or shadow. "
+            "1-cell dark outline, limited palette, no anti-aliasing, no gradients.")
+    out = ROOT / "farm/canvas"
+    Image.fromarray(np.repeat(np.repeat(img, PX, 0), PX, 1)).save(out / f"{name}.png", optimize=True)
+    (out / f"_{name}.txt").write_text(text, encoding="utf-8")
+    print(out / f"{name}.png")
+
+
+if __name__ == "__main__":
+    for w in [a for a in sys.argv[1:] if a in BODY] or list(BODY):
+        prep(w)
