@@ -1,13 +1,14 @@
-"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확, 곡괭이질, 낚시, 도끼질, 아이템 들기). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
+"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확, 곡괭이질, 낚시, 도끼질, 아이템 들기, 들고 걷기). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
 
-  python farm/hoe_canvas.py [hoe|water|harvest|pick|fish|axe|hold] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
+  python farm/hoe_canvas.py [hoe|water|harvest|pick|fish|axe|hold|carry] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
 
 1줄: 기본 몸 대기(기준, 바꾸지 않음) / 2줄: 행동 1프레임 / 3줄: 행동 2프레임.
   hoe: 괭이 들어 올리기 → 내리찍기 / water: 물뿌리개 들기 → 기울여 물 붓기 / harvest: 허리 숙여 작물 잡기 → 뽑아서 가슴 앞에 들기
   pick: 곡괭이 들어 올리기 → 내리찍기 / fish: 낚싯대 뒤로 젖히기 → 앞으로 던지기
   axe: 도끼 어깨 뒤로 젖히기 → 허리 높이로 앞을 내리치기 / hold: 도구가 아닌 물건 들기(정면·뒤 머리 위, 옆 가슴 앞), 2줄 순무 · 3줄 물고기
+  carry: 물건 들고 걷기 A → B. 2·3줄 실루엣과 다리 초안은 기본 몸 걷기 A·B에서 가져옴(두 캐릭터, 4방향)
 도구가 16×32 밖으로 나가므로 프레임은 30×42칸, 발 아래 여백 4칸(정면에서 날·물이 발 앞 땅에 닿을 자리).
-결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe|hold]
+결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe|hold|carry]
 """
 import sys
 import numpy as np
@@ -20,6 +21,9 @@ DIRS = ["front", "back", "left", "right"]
 FW, FH, GAP, CELLS, PX, FOOT, H = 30, 42, 1, 128, 16, 4, 29
 BODY = {"farmerM": "a bald chibi farm boy base body: light skin, smooth round bald head, barefoot, wearing white briefs only",
         "farmerF": "a bald chibi farm girl base body: light skin, smooth round bald head, barefoot, wearing a plain white sports top and white shorts-style briefs only"}
+WALK_STANCE = ("following the character's own walk cycle: in rows 2 and 3 of every column the gray silhouette is the walking pose "
+               "and the lower legs and feet are already drawn as a guide (row 2 the first step, row 3 the second step); keep those legs exactly "
+               "where they are and draw the rest of the body and the item so that it connects to them. ")
 STANCE = {"farmerM": "and stay apart about the same as in row 1. ",
           "farmerF": ("and keep the girl's stance: in rows 2 and 3 of the facing-front and facing-back columns, her lower legs and feet "
                       "are already drawn as a guide; keep them exactly where they are: straight legs going straight down, not spread in an A shape, "
@@ -101,6 +105,14 @@ ACTION = {
                     "facing left and facing right, the item is held with both hands in front of the chest, a little forward of the body, elbows bent. "
                     "Facing back, the item above the head is fully visible and the arms are seen from behind. "
                     "In the facing-left and facing-right frames, ")},
+    "carry": {"tool": "held item", "no": "sparkles, stars, motion lines, dust", "walk": True,
+              "do": ("walking while holding an item (not a tool), a two-step walking animation, facing the same way as the frame at the top of its column. "
+                     "The item is a turnip, a round white root with a purple top, about 4 cells wide, with three green leaves, the same in both rows. "
+                     "The upper body holds the item the same way in rows 2 and 3, with a happy face, and the arms do not swing: "
+                     "facing front and facing back, both arms are raised and the turnip is held up with both hands just above the top of the head, centered; "
+                     "facing left and facing right, the turnip is held with both hands in front of the chest, a little forward of the body, elbows bent. "
+                     "Only the legs walk: row 2 is the first walking step and row 3 is the second step, with the legs swapped. "
+                     "In the facing-left and facing-right frames, ")},
     "harvest": {"tool": "turnip", "no": "soil, dirt clods, sparkles, motion lines",
                 "do": ("harvesting a crop by hand, a two-frame harvesting animation, facing the same way as the frame at the top of its column. "
                        "The crop is a turnip: a round white root with a purple top, about 4 cells wide, with three green leaves about 3 cells tall. "
@@ -145,9 +157,20 @@ def prep(who, act="hoe"):
         m = spr[..., 3] > 0
         img[py:py + sh, px:px + sw][m] = spr[..., :3][m]
         for r in (1, 2):
+            img[y + r * (FH + GAP) + fh - FOOT, x:x + fw] = FLOOR
+        if A.get("walk"):   # 들고 걷기: 2·3줄은 기본 몸 걷기 A·B 실루엣 + 아래 LEG_ROWS+1줄 다리
+            bx, by = xs.min(), ys.min()
+            for r, fr in ((1, "walkA"), (2, "walkB")):
+                wk = np.asarray(Image.open(REF / f"{who}_base_{fr}_{DIRS[i]}.png").convert("RGBA"))
+                wm = wk[..., 3] > 0
+                floor = np.where(wm)[0].max() + 1
+                oy, ox = py + r * (FH + GAP) - by, px - bx
+                for yy, xx in zip(*np.where(wm)):
+                    img[oy + yy, ox + xx] = wk[yy, xx, :3] if yy >= floor - LEG_ROWS - 1 else GHOST
+            continue
+        for r in (1, 2):
             gy = py + r * (FH + GAP)
             img[gy:gy + sh, px:px + sw][m] = GHOST
-            img[y + r * (FH + GAP) + fh - FOOT, x:x + fw] = FLOOR
         if who == "farmerF" and DIRS[i] in ("front", "back"):
             legs = spr[sh - LEG_ROWS:]
             half = sw // 2
@@ -161,12 +184,12 @@ def prep(who, act="hoe"):
             "the columns are facing front (toward the viewer), facing back (away from the viewer), facing left and facing right. "
             f"Row 1 shows a game character standing still, {H} cells tall; each of its art pixels is one checker cell. "
             f"The character is {BODY[who]}. "
-            "In rows 2 and 3, each frame has a flat pale gray silhouette of the standing character, at the same place and size as in row 1, "
+            "In rows 2 and 3, each frame has a flat pale gray silhouette of the " + ("walking" if A.get("walk") else "standing") + " character, at the same place and size as in row 1, "
             "and a dark gray floor line 4 cells above the bottom of the frame: the silhouette shows the body size and where the character stands, "
             "and the soles of the feet rest on the row just above the floor line, exactly like in row 1. "
             "Draw this canvas again: keep row 1 exactly as it is, and in rows 2 and 3 draw the same character " + A["do"] +
             "the facing-left frames show the same motion as the facing-right frames, turned the other way, but the light still comes from the left. "
-            "The feet stay planted on the floor line, on the same row as the feet in row 1, " + STANCE[who] + "The head stays the same size as in row 1. " +
+            + ("The grounded foot stays on the floor line, on the same row as the feet in row 1, " if A.get("walk") else "The feet stay planted on the floor line, on the same row as the feet in row 1, ") + (WALK_STANCE if A.get("walk") else STANCE[who]) + "The head stays the same size as in row 1. " +
             "The character keeps the same size, proportions, head size, face, skin color and palette as in row 1; only the arms, the lean and the " + A["tool"] + " change. "
             "The bodies are simple cute chibi game bodies, not detailed, modest and non-sexual. "
             "Keep the same lighting as row 1: front and back views are lit from the front (left and right sides shaded the same); "
