@@ -189,7 +189,7 @@ ACTION = {
                    "Facing back, the back of the head is seen, the hands and the bread are hidden in front of the face in row 2, "
                    "and in row 3 only the bottom of the bottle shows above one side of the head, the head tilted back. "
                    "Facing left and facing right, the bread or the bottle is held at the mouth in front of the face; ")},
-    "hurt": {"tool": "arms", "no": "stars, birds, sweat drops, blood, impact bursts, sparkles, motion lines", "noleg": True,
+    "hurt": {"tool": "arms", "change": "only the pose and the facial expression change. ", "no": "stars, birds, sweat drops, blood, impact bursts, sparkles, motion lines", "noleg": True,
              "feet": ("In row 2 the feet stay on the floor line, a little apart. "
                       "In row 3 the bottom and the legs rest on the floor line; the standing silhouette there only shows the body size. "
                       "The pose is cartoonish and harmless, with no wounds. "),
@@ -278,10 +278,10 @@ def prep(who, act="hoe"):
             "Draw this canvas again: keep row 1 exactly as it is, and in rows 2 and 3 draw the same character " + A["do"] +
             "the facing-left frames show the same motion as the facing-right frames, turned the other way, but the light still comes from the left. "
             + (A["feet"] if A.get("feet") else ("The grounded foot stays on the floor line, on the same row as the feet in row 1, " if A.get("walk") else "The feet stay planted on the floor line, on the same row as the feet in row 1, ") + (WALK_STANCE if A.get("walk") else STANCE[who])) + "The head stays the same size as in row 1. " +
-            "The character keeps the same size, proportions, head size, face, skin color and palette as in row 1; only the arms, the lean and the " + A["tool"] + " change. "
+            "The character keeps the same size, proportions, head size, face, skin color and palette as in row 1; " + A.get("change", "only the arms, the lean and the " + A["tool"] + " change. ") +
             "The bodies are simple cute chibi game bodies, not detailed, modest and non-sexual. "
             "Keep the same lighting as row 1: front and back views are lit from the front (left and right sides shaded the same); "
-            "side views are lit from the left, so the right side of the body, of each limb and of the " + A["tool"] + " is darker. "
+            "side views are lit from the left, so the right side of the body, of each limb" + ("" if A.get("change") else " and of the " + A["tool"]) + " is darker. " +
             "Everything stays inside its own gray frame. The silhouettes and floor lines do not appear in the result. "
             "Every art pixel is exactly ONE checker cell, aligned to the checkerboard, not smaller and not larger. "
             "In the result, the checkerboard and the gray frames are replaced by one flat solid magenta #FF00FF background. "
