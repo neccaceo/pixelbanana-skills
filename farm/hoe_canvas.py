@@ -16,8 +16,8 @@ FW, FH, GAP, CELLS, PX, FOOT, H = 30, 42, 1, 128, 16, 4, 29
 BODY = {"farmerM": "a bald chibi farm boy base body: light skin, smooth round bald head, barefoot, wearing white briefs only",
         "farmerF": "a bald chibi farm girl base body: light skin, smooth round bald head, barefoot, wearing a plain white sports top and white shorts-style briefs only"}
 STANCE = {"farmerM": "and stay apart about the same as in row 1. ",
-          "farmerF": ("and keep a narrow girlish stance: the feet are only a little apart, with a gap of about 1 to 2 cells between them, "
-                      "much narrower than the shoulders, the knees close together; not a wide stance, but not pressed tightly together either. ")}
+          "farmerF": ("and are clearly apart, in a medium stance: a visible gap of about 3 cells between the feet and between the knees, "
+                      "a little narrower than the shoulders; a bit narrower than a wide boyish stance, but the legs do not touch and are not close together. ")}
 
 
 def checker(n, light, dark):
