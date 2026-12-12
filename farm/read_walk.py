@@ -40,7 +40,7 @@ def load(p):
     return np.asarray(Image.open(p).convert('RGBA')).astype(int)
 
 # ── 프레임 자르기 ──
-def main(src, who, fr):
+def main(src, who, fr, ref='idle', dst=None):
     g = read_grid(src)
     al = g[..., 3] > 0
     lab, n = ndimage.label(al, structure=np.ones((3, 3)))
@@ -49,12 +49,13 @@ def main(src, who, fr):
     if len(big) != 8:
         sys.exit(f'{len(big)} figures found, expected 8')
     order = sorted(big, key=lambda i: (objs[i][0].start // 20, objs[i][1].start))
-    pal = np.unique(np.concatenate([load(f'{REF}/{who}_{d}_raw.png').reshape(-1, 4) for d in DIRS]), axis=0)
+    srcs = [f'{REF}/{who}_{d}_raw.png' for d in DIRS] if dst is None else [f'{REF}/{who}_{ref}_{d}.png' for d in DIRS] + [f'{REF}/{dst}_{d}.png' for d in DIRS]
+    pal = np.unique(np.concatenate([load(p).reshape(-1, 4) for p in srcs]), axis=0)
     pal = pal[pal[:, 3] > 0][:, :3]
     rowgap = objs[order[4]][0].stop - objs[order[0]][0].stop
     for k, d in enumerate(DIRS):
         t, a = objs[order[k]], objs[order[k + 4]]
-        idle = load(f'{REF}/{who}_idle_{d}.png')
+        idle = load(f'{REF}/{who}_{ref}_{d}.png')
         top = np.zeros_like(idle)
         ys, xs = np.where(idle[..., 3] > 0)
         oy, ox = ys.min() - t[0].start, xs.min() - t[1].start
@@ -71,7 +72,7 @@ def main(src, who, fr):
             else:
                 drop += 1
         print(f'{d}: top row vs idle {match * 100:.0f}%, {fr} {a[1].stop - a[1].start}x{a[0].stop - a[0].start}, cut off {drop}')
-        Image.fromarray(out.astype(np.uint8)).save(f'{REF}/{who}_walk{fr}_{d}.png')
+        Image.fromarray(out.astype(np.uint8)).save(f'{REF}/{who}_walk{fr}_{d}.png' if dst is None else f'{REF}/{dst}_{d}.png')
 
 # ── 미리보기 ──
 def preview(who):
@@ -91,6 +92,10 @@ def preview(who):
 if __name__ == '__main__':
     if sys.argv[1] == 'preview':
         preview(sys.argv[2])
+    elif sys.argv[3] == 'base':
+        fr = sys.argv[4]
+        main(sys.argv[1], sys.argv[2], fr, ref=fr, dst=f'{sys.argv[2]}_base_{fr}')
+        preview(f'{sys.argv[2]}_base')
     else:
         main(sys.argv[1], sys.argv[2], sys.argv[3])
         preview(sys.argv[2])
