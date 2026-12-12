@@ -1,6 +1,6 @@
-"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확, 곡괭이질, 낚시, 도끼질, 아이템 들기, 들고 걷기, 앉기, 검 휘두르기, 낚시 기다리기·당기기, 물고기 낚아 들기, 씨 뿌리기, 먹기·마시기, 피격). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
+"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확, 곡괭이질, 낚시, 도끼질, 아이템 들기, 들고 걷기, 앉기, 검 휘두르기, 낚시 기다리기·당기기, 물고기 낚아 들기, 씨 뿌리기, 먹기·마시기, 피격, 지쳐 쓰러짐). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
 
-  python farm/hoe_canvas.py [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword|reel|catch|sow|eat|hurt] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
+  python farm/hoe_canvas.py [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword|reel|catch|sow|eat|hurt|faint] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
 
 1줄: 기본 몸 대기(기준, 바꾸지 않음) / 2줄: 행동 1프레임 / 3줄: 행동 2프레임.
   hoe: 괭이 들어 올리기 → 내리찍기 / water: 물뿌리개 들기 → 기울여 물 붓기 / harvest: 허리 숙여 작물 잡기 → 뽑아서 가슴 앞에 들기
@@ -14,8 +14,9 @@
   sow: 씨 주머니에서 씨 한 줌 쥐기 → 앞 땅에 흩뿌리기
   eat: 2줄 빵 한 입 먹기 · 3줄 병 들고 마시기
   hurt: 맞고 움찔하며 뒤로 젖히기 → 엉덩방아 찧고 어질어질. 농부F 다리 초안 없음
+  faint: (새벽 2시 지나) 졸려 휘청 → 바닥에 엎드려 쓰러져 잠듦. 농부F 다리 초안 없음
 도구가 16×32 밖으로 나가므로 프레임은 30×42칸, 발 아래 여백 4칸(정면에서 날·물이 발 앞 땅에 닿을 자리).
-결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword|reel|catch|sow|eat|hurt]
+결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword|reel|catch|sow|eat|hurt|faint]
 """
 import sys
 import numpy as np
@@ -201,6 +202,22 @@ ACTION = {
                     "Facing front, the body leans back away from the viewer in row 2, and in row 3 the legs point toward the viewer, seen short. "
                     "Facing back, the head and back tip back toward the viewer in row 2, and in row 3 the back and the back of the head are seen, the legs hidden in front of the body. "
                     "Facing left and facing right, the body leans back away from the facing direction in row 2, and in row 3 the legs stretch out forward along the floor; ")},
+    "faint": {"tool": "body", "change": "only the pose and the facial expression change. ",
+              "no": "Zzz letters, bubbles, stars, sweat drops, pillows, beds, blankets, sparkles, motion lines", "noleg": True,
+              "feet": ("In row 2 the feet stay on the floor line, a little apart. "
+                       "In row 3 the body lies on the floor line; the standing silhouette there only shows the body size. "
+                       "The lying body stays inside its frame, about as long as the standing character is tall or a little shorter. "),
+              "do": ("too tired late at night, two frames, facing the same way as the frame at the top of its column. "
+                     "Row 2 (exhausted): the character can barely stand: half-closed sleepy eyes, the head drooping forward, "
+                     "the shoulders slumped, both arms hanging limp, the knees slightly bent, swaying a little to one side. "
+                     "Row 3 (collapsed): the character has fallen asleep on the ground, lying face down flat on the floor line, "
+                     "the arms loose beside the head, the eyes closed, peaceful. "
+                     "Facing front, the character sways toward the viewer in row 2, and in row 3 lies face down with the head toward the viewer "
+                     "and the body and legs stretching back up the frame behind the head, seen from above at a slant. "
+                     "Facing back, the back of the head and the slumped back are seen in row 2, and in row 3 the character lies face down "
+                     "with the head away from the viewer and the feet toward the viewer, seen from above at a slant. "
+                     "Facing left and facing right, the character sways forward in row 2, and in row 3 lies face down along the floor line "
+                     "with the head toward the facing direction and the feet behind; ")},
     "harvest": {"tool": "turnip", "no": "soil, dirt clods, sparkles, motion lines",
                 "do": ("harvesting a crop by hand, a two-frame harvesting animation, facing the same way as the frame at the top of its column. "
                        "The crop is a turnip: a round white root with a purple top, about 4 cells wide, with three green leaves about 3 cells tall. "
