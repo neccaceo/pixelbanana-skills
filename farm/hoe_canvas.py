@@ -19,8 +19,12 @@ FW, FH, GAP, CELLS, PX, FOOT, H = 30, 42, 1, 128, 16, 4, 29
 BODY = {"farmerM": "a bald chibi farm boy base body: light skin, smooth round bald head, barefoot, wearing white briefs only",
         "farmerF": "a bald chibi farm girl base body: light skin, smooth round bald head, barefoot, wearing a plain white sports top and white shorts-style briefs only"}
 STANCE = {"farmerM": "and stay apart about the same as in row 1. ",
-          "farmerF": ("and are clearly apart, in a medium stance: a visible gap of about 3 cells between the feet and between the knees, "
-                      "a little narrower than the shoulders; a bit narrower than a wide boyish stance, but the legs do not touch and are not close together. ")}
+          "farmerF": ("and keep the girl's stance: in rows 2 and 3 of the facing-front and facing-back columns, her lower legs and feet "
+                      "are already drawn as a guide; keep them exactly where they are: straight legs going straight down, not spread in an A shape, "
+                      "the two feet side by side with exactly ONE empty cell between them. Draw the rest of her body and the tool so that it connects "
+                      "to those legs (the knees may bend very slightly). In the side views her feet stay close together under the body, "
+                      "one foot only about 2 cells ahead of the other, not a wide lunge. ")}
+LEG_ROWS, LEG_GAP = 5, 1   # 농부F 정면·뒷모습: 대기 그림 아래 5줄(종아리·발)을 오른쪽 다리만 1칸 밀어 발 사이 1칸
 ACTION = {
     "hoe": {"tool": "hoe", "no": "soil, dirt clods, motion lines",
             "do": ("using a farming hoe to till the soil, a two-frame hoeing animation, facing the same way as the frame at the top of its column. "
@@ -60,16 +64,24 @@ def prep(who, act="hoe"):
     rects = [(x0 + c * (FW + GAP), y0 + r * (FH + GAP), FW, FH) for r in range(3) for c in range(4)]
     img = checker(CELLS, (255, 64, 255), (200, 0, 200))       # gcanvas.py와 같은 색 (scipy 없이 그림)
     gray = checker(CELLS, (235, 235, 235), (205, 205, 205))
-    for i, (x, y, fw, fh) in enumerate(rects):
+    for x, y, fw, fh in rects:
         img[y:y + fh, x:x + fw] = gray[y:y + fh, x:x + fw]
-        if i < 4:   # 1줄: 기본 몸 대기, 가운데 정렬, 발 아래 FOOT칸
-            spr = np.asarray(Image.open(REF / f"{who}_base_idle_{DIRS[i]}.png").convert("RGBA"))
-            ys, xs = np.where(spr[..., 3] > 0)
-            spr = spr[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-            sh, sw = spr.shape[:2]
-            px, py = x + fw // 2 - sw // 2, y + fh - FOOT - sh
-            m = spr[..., 3] > 0
-            img[py:py + sh, px:px + sw][m] = spr[..., :3][m]
+    for i, (x, y, fw, fh) in enumerate(rects[:4]):   # 1줄: 기본 몸 대기, 가운데 정렬, 발 아래 FOOT칸
+        spr = np.asarray(Image.open(REF / f"{who}_base_idle_{DIRS[i]}.png").convert("RGBA"))
+        ys, xs = np.where(spr[..., 3] > 0)
+        spr = spr[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        sh, sw = spr.shape[:2]
+        px, py = x + fw // 2 - sw // 2, y + fh - FOOT - sh
+        m = spr[..., 3] > 0
+        img[py:py + sh, px:px + sw][m] = spr[..., :3][m]
+        if who == "farmerF" and DIRS[i] in ("front", "back"):   # 2·3줄 다리 초안
+            legs = spr[sh - LEG_ROWS:]
+            half = sw // 2
+            for r in (1, 2):
+                ly = py + r * (FH + GAP) + sh - LEG_ROWS
+                for part, dx in ((legs[:, :half], 0), (legs[:, half:], half + LEG_GAP)):
+                    mm = part[..., 3] > 0
+                    img[ly:ly + LEG_ROWS, px + dx:px + dx + part.shape[1]][mm] = part[..., :3][mm]
     text = (f"The attached image is a pixel art canvas: a {CELLS} x {CELLS} grid of square cells, each cell exactly {PX} x {PX} px, "
             f"drawn as a magenta checkerboard so that every cell is visible. It has 12 light gray frames of {FW} x {FH} cells in 3 rows of 4: "
             "the columns are facing front (toward the viewer), facing back (away from the viewer), facing left and facing right. "
