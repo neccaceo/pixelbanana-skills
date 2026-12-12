@@ -73,6 +73,7 @@ HEAD = {
 }
 HEAD["left"] = [r[::-1] for r in HEAD["right"]]
 HEAD_TOP = 2
+LEG_TOP = 26
 
 
 def body(src):
@@ -99,6 +100,12 @@ def body(src):
             else:
                 n = S
             out[y, x] = (*n, 255)
+    edge(out)
+    return out, torso
+
+
+def edge(out):
+    h, w = out.shape[:2]
     alpha = out[..., 3] > 0
     for y in range(h):
         for x in range(w):
@@ -108,7 +115,6 @@ def body(src):
                        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)))
             if edge:
                 out[y, x, :3] = O
-    return out, torso
 
 
 def paint(out, torso, rows, edge_shade=True):
@@ -126,17 +132,55 @@ def head(out, d):
                 out[HEAD_TOP + i, x] = (*K[ch], 255)
 
 
+def legs_f(fr, d):
+    a = np.asarray(Image.open(SP / f"farmerF_{fr}_{d}.png").convert("RGBA")).copy()
+    h, w = a.shape[:2]
+    out = np.zeros_like(a)
+    for y in range(LEG_TOP, h):
+        for x in range(w):
+            if a[y, x, 3] == 0:
+                continue
+            c = tuple(int(v) for v in a[y, x, :3])
+            out[y, x] = (*(L if sum(c) > 300 else S if sum(c) > 200 else O), 255)
+    return out
+
+
+def span(mask_row):
+    xs = np.nonzero(mask_row)[0]
+    return (xs.min(), xs.max()) if len(xs) else None
+
+
+def make_f(fr, d):
+    out, torso = body(SP / f"farmerM_{fr}_{d}.png")
+    head(out, d)
+    paint(out, torso, [17, 18, 19], edge_shade=False)
+    top = span(torso[22])
+    for y in range(23, out.shape[0]):
+        for x in range(out.shape[1]):
+            if torso[y, x] or tuple(out[y, x, :3]) not in KEEP:
+                out[y, x] = 0
+    lg = legs_f(fr, d)
+    out[LEG_TOP:] = lg[LEG_TOP:]
+    bot = span(lg[LEG_TOP, :, 3] > 0)
+    for i, y in enumerate(range(23, LEG_TOP)):
+        t = (i + 1) / (LEG_TOP - 22)
+        x0 = round(top[0] + (bot[0] - top[0]) * t)
+        x1 = round(top[1] + (bot[1] - top[1]) * t)
+        for x in range(x0, x1 + 1):
+            out[y, x] = (*(O if x in (x0, x1) else WS if y == 23 else W), 255)
+    edge(out)
+    return out
+
+
 def make(fr, d, female):
     out, torso = body(SP / f"farmerM_{fr}_{d}.png")
     head(out, d)
     paint(out, torso, [23, 24, 25])
-    if female:
-        paint(out, torso, [17, 18, 19], edge_shade=False)
     return out
 
 
 if __name__ == "__main__":
-    for who, female in (("farmerM", False), ("farmerF", True)):
-        for fr in FRAMES:
-            for d in DIRS:
-                Image.fromarray(make(fr, d, female)).save(SP / f"{who}_base_{fr}_{d}.png")
+    for fr in FRAMES:
+        for d in DIRS:
+            Image.fromarray(make(fr, d, False)).save(SP / f"farmerM_base_{fr}_{d}.png")
+            Image.fromarray(make_f(fr, d)).save(SP / f"farmerF_base_{fr}_{d}.png")

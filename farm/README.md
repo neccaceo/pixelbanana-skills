@@ -16,7 +16,7 @@
 | `python farm/walk_b_side.py` | 옆모습 B용 3줄 캔버스(대기, 완성 A, B 마네킹) |
 | `python farm/read_walk.py <Gemini 결과.png> <farmerM\|farmerF> <A\|B>` | 결과 읽기 → `sprites/`에 프레임 저장, 시트·GIF 갱신 |
 | `python farm/read_walk.py preview <farmerM\|farmerF>` | 시트·GIF만 다시 만들기 |
-| `python farm/base_body.py` | 농부M 옷 입은 프레임에서 기본 몸(대머리, 속옷) 만들기. 농부F는 같은 몸에 상의 띠를 더함 |
+| `python farm/base_body.py` | 농부M 옷 입은 프레임에서 기본 몸(대머리, 속옷) 만들기. 농부F는 상체에 상의 띠를 더하고 다리는 농부F 원래 프레임에서 가져옴 |
 | `python farm/front_light.py <farmerM\|farmerF>` | 정면·뒷모습 옷 음영을 정면광(좌우 대칭)으로 |
 
 `walk.py`는 `PIXELBANANA_WORK=pixelbanana/lab/Test` 환경 변수와 함께 실행합니다.
