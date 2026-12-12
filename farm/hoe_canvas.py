@@ -15,6 +15,9 @@ DIRS = ["front", "back", "left", "right"]
 FW, FH, GAP, CELLS, PX, FOOT, H = 30, 42, 1, 128, 16, 4, 29
 BODY = {"farmerM": "a bald chibi farm boy base body: light skin, smooth round bald head, barefoot, wearing white briefs only",
         "farmerF": "a bald chibi farm girl base body: light skin, smooth round bald head, barefoot, wearing a plain white sports top and white shorts-style briefs only"}
+STANCE = {"farmerM": "and stay apart about the same as in row 1. ",
+          "farmerF": ("and keep a narrow girlish stance: the feet are only a little apart, with a gap of about 1 to 2 cells between them, "
+                      "much narrower than the shoulders, the knees close together; not a wide stance, but not pressed tightly together either. ")}
 
 
 def checker(n, light, dark):
@@ -56,7 +59,7 @@ def prep(who):
             "Facing back, the blade is lifted above the head in row 2 and in row 3 it lands on the ground beyond the character, partly hidden by the body. "
             "Facing left and facing right, the blade swings in an arc from behind the head (row 2) to the ground in front of the toes (row 3); "
             "the facing-left frames show the same motion as the facing-right frames, turned the other way, but the light still comes from the left. "
-            "The feet stay planted on the same row as the feet in row 1 (4 cells above the bottom of the frame) and stay apart about the same as in row 1. "
+            "The feet stay planted on the same row as the feet in row 1 (4 cells above the bottom of the frame) " + STANCE[who] +
             "The character keeps the same size, proportions, head size, face, skin color and palette as in row 1; only the arms, the lean and the hoe change. "
             "The bodies are simple cute chibi game bodies, not detailed, modest and non-sexual. "
             "Keep the same lighting as row 1: front and back views are lit from the front (left and right sides shaded the same); "
