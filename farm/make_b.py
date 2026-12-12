@@ -43,6 +43,36 @@ def make(who):
                 B[r0:r1] = up
         Image.fromarray(B).save(f'{R}/{who}_walkB_{d}.png')
 
+# ── 다리 음영 ──
+LEG_SHADE = {'boy': ((74, 103, 175), (47, 70, 134), 24, 8)}
+
+def shade_legs(img, who, d):
+    if who not in LEG_SHADE or d not in ('left', 'right'):
+        return img
+    light, dark, r0, cx = LEG_SHADE[who]
+    out = img.copy()
+    for y in range(r0, 32):
+        for x in range(16):
+            c = tuple(int(v) for v in out[y, x, :3])
+            if out[y, x, 3] and c in (light, dark):
+                front = x >= cx if d == 'right' else x < cx
+                out[y, x, :3] = light if front else dark
+    return out
+
+def fix_side(who):
+    for d in ('left', 'right'):
+        a_orig = f'{R}/{who}_walkA_{d}_orig.png'
+        if not os.path.exists(a_orig):
+            shutil.copy(f'{R}/{who}_walkA_{d}.png', a_orig)
+        A = np.asarray(Image.open(a_orig)).copy()
+        B = np.asarray(Image.open(f'{R}/{who}_walkB_{d}.png')).copy()
+        r0 = LEG_SHADE[who][2]
+        B[r0 - 2:r0] = A[r0 - 2:r0]
+        Image.fromarray(shade_legs(A, who, d)).save(f'{R}/{who}_walkA_{d}.png')
+        Image.fromarray(shade_legs(B, who, d)).save(f'{R}/{who}_walkB_{d}.png')
+
 if __name__ == '__main__':
     for w in sys.argv[1:]:
         make(w)
+        if w in LEG_SHADE:
+            fix_side(w)
