@@ -40,5 +40,5 @@ def prep(who, subject):
     print(LAB / "Test/templates/gemini" / f"{name}.png", pf)
 
 if __name__ == "__main__":
-    prep("boy", "a farm boy with brown hair, green shirt, blue overalls, brown shoes")
-    prep("girl", "a farm girl with brown bob hair, a red hair ribbon, a red dress, brown boots")
+    prep("farmerM", "a farm boy with brown hair, green shirt, blue overalls, brown shoes")
+    prep("farmerF", "a farm girl with brown bob hair, a red hair ribbon, a red dress, brown boots")

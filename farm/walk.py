@@ -43,5 +43,5 @@ def prep(who, subject, fr="A"):
 
 if __name__ == "__main__":
     fr = sys.argv[1] if len(sys.argv) > 1 else "A"
-    prep("boy", "a farm boy with brown hair, green shirt, blue overalls, brown shoes", fr)
-    prep("girl", "a farm girl with brown bob hair, a red hair ribbon, a red dress, brown boots", fr)
+    prep("farmerM", "a farm boy with brown hair, green shirt, blue overalls, brown shoes", fr)
+    prep("farmerF", "a farm girl with brown bob hair, a red hair ribbon, a red dress, brown boots", fr)

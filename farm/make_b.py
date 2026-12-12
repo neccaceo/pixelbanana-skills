@@ -3,9 +3,9 @@ import numpy as np
 from PIL import Image
 
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sprites')
-SPLIT = {'boy': 24, 'girl': 26}
-SWAP = {'boy': [((74, 103, 175), (47, 70, 134))], 'girl': []}
-ARM_SWAP = {'boy': [((86, 177, 144), (37, 113, 84)), ((239, 167, 143), (252, 212, 175))], 'girl': None}
+SPLIT = {'farmerM': 24, 'farmerF': 26}
+SWAP = {'farmerM': [((74, 103, 175), (47, 70, 134))], 'farmerF': []}
+ARM_SWAP = {'farmerM': [((86, 177, 144), (37, 113, 84)), ((239, 167, 143), (252, 212, 175))], 'farmerF': None}
 ARM_ROWS = (15, 24)
 ARM_COLS = 4
 
@@ -44,7 +44,7 @@ def make(who):
         Image.fromarray(B).save(f'{R}/{who}_walkB_{d}.png')
 
 # ── 다리 음영 ──
-LEG_SHADE = {'boy': ((74, 103, 175), (47, 70, 134), 24, 8)}
+LEG_SHADE = {'farmerM': ((74, 103, 175), (47, 70, 134), 24, 8)}
 
 def shade_legs(img, who, d, far_front=False):
     if who not in LEG_SHADE or d not in ('left', 'right'):

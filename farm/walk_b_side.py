@@ -7,8 +7,8 @@ REF = ROOT / "farm/sprites"
 DIRS = ["left", "right"]
 POSES = ["walk3_L", "walk3"]
 FW, FH, GAP, CELLS, PX, FOOT, H = 22, 33, 2, 128, 16, 2, 29
-SUBJECT = {"boy": "a farm boy with brown hair, green shirt, blue overalls, brown shoes",
-           "girl": "a farm girl with brown bob hair, a red hair ribbon, a red dress, dark brown tights, brown boots"}
+SUBJECT = {"farmerM": "a farm boy with brown hair, green shirt, blue overalls, brown shoes",
+           "farmerF": "a farm girl with brown bob hair, a red hair ribbon, a red dress, dark brown tights, brown boots"}
 
 # ── 준비 ──
 def prep(who):
@@ -44,5 +44,5 @@ def prep(who):
     print(LAB / "Test/templates/gemini" / f"{name}.png", pf)
 
 if __name__ == "__main__":
-    for w in sys.argv[1:] or ["boy", "girl"]:
+    for w in sys.argv[1:] or ["farmerM", "farmerF"]:
         prep(w)
