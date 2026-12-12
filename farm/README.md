@@ -17,8 +17,8 @@
 | `python farm/read_walk.py <Gemini 결과.png> <farmerM\|farmerF> <A\|B>` | 결과 읽기 → `sprites/`에 프레임 저장, 시트·GIF 갱신 |
 | `python farm/read_walk.py preview <farmerM\|farmerF>` | 시트·GIF만 다시 만들기 |
 | `python farm/base_body.py` | 농부M 옷 입은 프레임에서 기본 몸(대머리, 속옷) 만들기. 농부F는 상체에 상의 띠를 더하고 다리는 농부F 원래 프레임에서 가져옴 |
-| `python farm/base_canvas.py [farmerM\|farmerF] [idle\|walkA\|walkB]` | 기본 몸 Gemini 캔버스(위: 옷 입은 프레임, 아래: 초안) → `canvas/` |
-| `python farm/read_walk.py <Gemini 결과.png> <farmerM\|farmerF> base <idle\|walkA\|walkB>` | 기본 몸 결과 읽기 → `sprites/{who}_base_{fr}_{방향}.png` |
+| `python farm/base_canvas.py [idle\|walkA\|walkB]` | 기본 몸 Gemini 캔버스 `canvas/base_{fr}.png`. 4줄: 농부M 옷, 농부M 초안, 농부F 옷, 농부F 초안 |
+| `python farm/read_walk.py <Gemini 결과.png> base <idle\|walkA\|walkB>` | 기본 몸 결과 읽기 → 두 캐릭터의 `sprites/{who}_base_{fr}_{방향}.png` |
 | `python farm/front_light.py <farmerM\|farmerF>` | 정면·뒷모습 옷 음영을 정면광(좌우 대칭)으로 |
 
 `walk.py`, `base_canvas.py`는 `PIXELBANANA_WORK=$PWD/pixelbanana/lab/Test` 환경 변수와 함께 실행합니다.

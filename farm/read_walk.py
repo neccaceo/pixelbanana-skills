@@ -40,19 +40,26 @@ def load(p):
     return np.asarray(Image.open(p).convert('RGBA')).astype(int)
 
 # ── 프레임 자르기 ──
-def main(src, who, fr, ref='idle', dst=None):
+def main(src, who, fr, ref='idle', dst=None, jobs=None):
+    jobs = jobs or [(who, ref, dst)]
     g = read_grid(src)
     al = g[..., 3] > 0
     lab, n = ndimage.label(al, structure=np.ones((3, 3)))
     objs = ndimage.find_objects(lab)
     big = [i for i in range(n) if (lab == i + 1).sum() > 60]
-    if len(big) != 8:
-        sys.exit(f'{len(big)} figures found, expected 8')
+    if len(big) != 8 * len(jobs):
+        sys.exit(f'{len(big)} figures found, expected {8 * len(jobs)}')
     order = sorted(big, key=lambda i: (objs[i][0].start // 20, objs[i][1].start))
+    for j, (who, ref, dst) in enumerate(jobs):
+        cut(g, lab, objs, order[8 * j:8 * j + 8], who, fr, ref, dst)
+
+
+def cut(g, lab, objs, order, who, fr, ref, dst):
     srcs = [f'{REF}/{who}_{d}_raw.png' for d in DIRS] if dst is None else [f'{REF}/{who}_{ref}_{d}.png' for d in DIRS] + [f'{REF}/{dst}_{d}.png' for d in DIRS]
     pal = np.unique(np.concatenate([load(p).reshape(-1, 4) for p in srcs]), axis=0)
     pal = pal[pal[:, 3] > 0][:, :3]
     rowgap = objs[order[4]][0].stop - objs[order[0]][0].stop
+    print(who if dst is None else dst)
     for k, d in enumerate(DIRS):
         t, a = objs[order[k]], objs[order[k + 4]]
         idle = load(f'{REF}/{who}_{ref}_{d}.png')
@@ -61,7 +68,8 @@ def main(src, who, fr, ref='idle', dst=None):
         oy, ox = ys.min() - t[0].start, xs.min() - t[1].start
         tm = lab == order[k] + 1
         for y, x in zip(*np.where(tm)):
-            top[y + oy, x + ox] = (*g[y, x, :3], 255)
+            if 0 <= y + oy < 32 and 0 <= x + ox < 16:
+                top[y + oy, x + ox] = (*g[y, x, :3], 255)
         m1, m2 = top[..., 3] > 0, idle[..., 3] > 0
         match = ((m1 == m2) & (m1 | m2) & (~m2 | (np.abs(top[..., :3] - idle[..., :3]).sum(2) < 60))).sum() / (m1 | m2).sum()
         out = np.zeros((32, 16, 4), int); drop = 0
@@ -71,7 +79,7 @@ def main(src, who, fr, ref='idle', dst=None):
                 c = g[y, x, :3]; out[Y, X] = (*pal[((pal - c) ** 2).sum(1).argmin()], 255)
             else:
                 drop += 1
-        print(f'{d}: top row vs idle {match * 100:.0f}%, {fr} {a[1].stop - a[1].start}x{a[0].stop - a[0].start}, cut off {drop}')
+        print(f'{d}: top row vs ref {match * 100:.0f}%, {fr} {a[1].stop - a[1].start}x{a[0].stop - a[0].start}, cut off {drop}')
         Image.fromarray(out.astype(np.uint8)).save(f'{REF}/{who}_walk{fr}_{d}.png' if dst is None else f'{REF}/{dst}_{d}.png')
 
 # ── 미리보기 ──
@@ -92,10 +100,12 @@ def preview(who):
 if __name__ == '__main__':
     if sys.argv[1] == 'preview':
         preview(sys.argv[2])
-    elif sys.argv[3] == 'base':
-        fr = sys.argv[4]
-        main(sys.argv[1], sys.argv[2], fr, ref=fr, dst=f'{sys.argv[2]}_base_{fr}')
-        preview(f'{sys.argv[2]}_base')
+    elif sys.argv[2] == 'base':
+        fr = sys.argv[3]
+        whos = ['farmerM', 'farmerF']
+        main(sys.argv[1], None, fr, jobs=[(w, fr, f'{w}_base_{fr}') for w in whos])
+        for w in whos:
+            preview(f'{w}_base')
     else:
         main(sys.argv[1], sys.argv[2], sys.argv[3])
         preview(sys.argv[2])
