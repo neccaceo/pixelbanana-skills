@@ -3,7 +3,7 @@ from PIL import Image
 from scipy import ndimage
 
 ROOT = __import__('pathlib').Path(__file__).resolve().parent.parent
-REF = str(ROOT / 'pixelbanana-anim/lab/Test/ref/farm')
+REF = str(ROOT / 'farm/sprites')
 DIRS = ['front', 'back', 'left', 'right']
 MAG = np.array([255, 0, 255])
 

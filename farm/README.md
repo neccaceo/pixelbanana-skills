@@ -1,0 +1,26 @@
+# farm 걷기 프레임
+
+농부(boy)와 보리(girl)의 16×32 걷기 스프라이트. 대기 → A → 대기 → B 순서로 반복합니다.
+
+## 폴더
+
+- `sprites/`: 결과물. `{boy,girl}_{idle,walkA,walkB}_{front,back,left,right}.png`, 시트, GIF
+- `canvas/`: Gemini에 올린 캔버스와 프롬프트
+
+## 스크립트 (저장소 루트에서 실행)
+
+| 명령 | 하는 일 |
+|---|---|
+| `python farm/walk.py A` 또는 `B` | 대기 4방향 + 걷기 마네킹 캔버스와 프롬프트 생성 → `pixelbanana/lab/Test/templates/gemini/`, `.../prompts/canvas/` |
+| `python farm/walk_b_side.py` | 옆모습 B용 3줄 캔버스(대기, 완성 A, B 마네킹) |
+| `python farm/read_walk.py <Gemini 결과.png> <boy\|girl> <A\|B>` | 결과 읽기 → `sprites/`에 프레임 저장, 시트·GIF 갱신 |
+| `python farm/read_walk.py preview <boy\|girl>` | 시트·GIF만 다시 만들기 |
+| `python farm/front_light.py <boy\|girl>` | 정면·뒷모습 옷 음영을 정면광(좌우 대칭)으로 |
+
+`walk.py`는 `PIXELBANANA_WORK=pixelbanana/lab/Test` 환경 변수와 함께 실행합니다.
+
+## 규칙
+
+- 옆모습 음영은 빛이 왼쪽에서 오는 고정 규칙(화면 오른쪽 면이 어두움). 걸을 때 음영을 다리 따라 옮기지 않습니다.
+- 정면·뒷모습 옷 음영은 정면광(좌우 대칭).
+- B는 A와 다리 앞뒤, 팔 흔들기가 반대여야 합니다. Gemini 결과에서 정면 B가 A와 같은 발을 내리면 다시 생성합니다.

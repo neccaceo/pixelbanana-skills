@@ -2,7 +2,7 @@ import sys, os, shutil
 import numpy as np
 from PIL import Image
 
-R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'pixelbanana-anim/lab/Test/ref/farm')
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sprites')
 CLOTH = {
     'boy': {(74, 103, 175), (47, 70, 134), (110, 140, 205), (28, 60, 77), (86, 177, 144), (37, 113, 84)},
     'girl': {(226, 69, 59), (174, 42, 67), (250, 103, 86), (141, 31, 36), (126, 25, 44), (105, 21, 53)},

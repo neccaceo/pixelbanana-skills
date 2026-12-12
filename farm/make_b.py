@@ -2,7 +2,7 @@ import sys, shutil, os
 import numpy as np
 from PIL import Image
 
-R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'pixelbanana-anim/lab/Test/ref/farm')
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sprites')
 SPLIT = {'boy': 24, 'girl': 26}
 SWAP = {'boy': [((74, 103, 175), (47, 70, 134))], 'girl': []}
 ARM_SWAP = {'boy': [((86, 177, 144), (37, 113, 84)), ((239, 167, 143), (252, 212, 175))], 'girl': None}

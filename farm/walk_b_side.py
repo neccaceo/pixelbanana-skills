@@ -3,7 +3,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LAB = ROOT / "pixelbanana/lab"
-REF = ROOT / "pixelbanana-anim/lab/Test/ref/farm"
+REF = ROOT / "farm/sprites"
 DIRS = ["left", "right"]
 POSES = ["walk3_L", "walk3"]
 FW, FH, GAP, CELLS, PX, FOOT, H = 22, 33, 2, 128, 16, 2, 29
