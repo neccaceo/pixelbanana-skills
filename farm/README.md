@@ -6,7 +6,7 @@
 
 - `sprites/`: 결과물. `{farmerM,farmerF}_{idle,walkA,walkB}_{front,back,left,right}.png`, 시트, GIF
   - 속옷만 입은 대머리 기본 몸: `{farmerM,farmerF}_base_{idle,walkA,walkB}_{방향}.png`
-  - 기본 몸 도구 행동: `{farmerM,farmerF}_base_{hoe1,hoe2,water1,water2,harvest1,harvest2,pick1,pick2,fish1,fish2,axe1,axe2,hold1,hold2}_{방향}.png` (32×48, 16×32 영역이 (8, 12)에 옴. 발은 대기와 같은 줄로 자동 정렬. hoe1 괭이 들기, hoe2 내리찍기, water1 물뿌리개 들기, water2 기울여 붓기, harvest1 숙여 작물 잡기, harvest2 뽑아 들기, pick1 곡괭이 들기, pick2 내리찍기, fish1 낚싯대 젖히기, fish2 던지기, axe1 도끼 젖히기, axe2 내리치기, hold1 가슴 앞에 들기, hold2 머리 위로 들기)
+  - 기본 몸 도구 행동: `{farmerM,farmerF}_base_{hoe1,hoe2,water1,water2,harvest1,harvest2,pick1,pick2,fish1,fish2,axe1,axe2,hold1,hold2}_{방향}.png` (32×48, 16×32 영역이 (8, 12)에 옴. 발은 대기와 같은 줄로 자동 정렬. hoe1 괭이 들기, hoe2 내리찍기, water1 물뿌리개 들기, water2 기울여 붓기, harvest1 숙여 작물 잡기, harvest2 뽑아 들기, pick1 곡괭이 들기, pick2 내리찍기, fish1 낚싯대 젖히기, fish2 던지기, axe1 도끼 젖히기, axe2 내리치기, hold1 순무 들기, hold2 물고기 들기 (도구가 아닌 물건: 정면·뒤 머리 위, 옆 가슴 앞))
 - `canvas/`: Gemini에 올린 캔버스와 프롬프트
 
 ## 스크립트 (저장소 루트에서 실행)
