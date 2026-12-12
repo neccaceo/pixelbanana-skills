@@ -1,6 +1,6 @@
-"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확, 곡괭이질, 낚시, 도끼질, 아이템 들기, 들고 걷기, 앉기, 검 휘두르기, 낚시 기다리기·당기기, 물고기 낚아 들기, 씨 뿌리기). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
+"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확, 곡괭이질, 낚시, 도끼질, 아이템 들기, 들고 걷기, 앉기, 검 휘두르기, 낚시 기다리기·당기기, 물고기 낚아 들기, 씨 뿌리기, 먹기·마시기). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
 
-  python farm/hoe_canvas.py [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword|reel|catch|sow] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
+  python farm/hoe_canvas.py [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword|reel|catch|sow|eat] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
 
 1줄: 기본 몸 대기(기준, 바꾸지 않음) / 2줄: 행동 1프레임 / 3줄: 행동 2프레임.
   hoe: 괭이 들어 올리기 → 내리찍기 / water: 물뿌리개 들기 → 기울여 물 붓기 / harvest: 허리 숙여 작물 잡기 → 뽑아서 가슴 앞에 들기
@@ -12,8 +12,9 @@
   reel: 낚싯대 앞으로 내밀고 찌 기다리기 → 입질에 낚싯대 당겨 올리기 (fish 던지기 다음)
   catch: 낚싯줄에 물고기 매달아 들어 올리기 → 한 손에 낚싯대, 한 손에 물고기 들기 (reel 다음)
   sow: 씨 주머니에서 씨 한 줌 쥐기 → 앞 땅에 흩뿌리기
+  eat: 2줄 빵 한 입 먹기 · 3줄 병 들고 마시기
 도구가 16×32 밖으로 나가므로 프레임은 30×42칸, 발 아래 여백 4칸(정면에서 날·물이 발 앞 땅에 닿을 자리).
-결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword|reel|catch|sow]
+결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword|reel|catch|sow|eat]
 """
 import sys
 import numpy as np
@@ -177,6 +178,16 @@ ACTION = {
                    "Facing front, the throwing hand reaches toward the viewer and the seeds fall just below and in front of the feet. "
                    "Facing back, the throwing hand reaches away beyond the character, mostly hidden by the body, and the seeds are hidden too. "
                    "Facing left and facing right, the throwing hand swings forward in front of the body and the seeds fall in front of the toes; ")},
+    "eat": {"tool": "food and bottle", "no": "crumbs, drops, steam, hearts, sparkles, motion lines",
+            "do": ("eating and drinking, two frames with different items, facing the same way as the frame at the top of its column. "
+                   "Row 2 (eating): the character holds a small round brown bread roll, about 4 cells wide, with both hands up at the mouth, "
+                   "taking a bite, the eyes closed happily, the elbows bent and the body upright. "
+                   "Row 3 (drinking): the character holds a small glass bottle with a light blue drink, about 3 cells wide and 5 cells tall, "
+                   "in one hand at the mouth, tipped up, the head tilted back a little, the other hand resting at the side. "
+                   "Facing front, the bread is in front of the mouth below the eyes in row 2, and in row 3 the bottle is at the mouth, its bottom tipped up toward the viewer. "
+                   "Facing back, the back of the head is seen, the hands and the bread are hidden in front of the face in row 2, "
+                   "and in row 3 only the bottom of the bottle shows above one side of the head, the head tilted back. "
+                   "Facing left and facing right, the bread or the bottle is held at the mouth in front of the face; ")},
     "harvest": {"tool": "turnip", "no": "soil, dirt clods, sparkles, motion lines",
                 "do": ("harvesting a crop by hand, a two-frame harvesting animation, facing the same way as the frame at the top of its column. "
                        "The crop is a turnip: a round white root with a purple top, about 4 cells wide, with three green leaves about 3 cells tall. "
