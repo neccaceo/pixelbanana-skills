@@ -1,6 +1,6 @@
-"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확, 곡괭이질, 낚시, 도끼질, 아이템 들기, 들고 걷기, 앉기, 검 휘두르기). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
+"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확, 곡괭이질, 낚시, 도끼질, 아이템 들기, 들고 걷기, 앉기, 검 휘두르기, 낚시 기다리기·당기기). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
 
-  python farm/hoe_canvas.py [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
+  python farm/hoe_canvas.py [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword|reel] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
 
 1줄: 기본 몸 대기(기준, 바꾸지 않음) / 2줄: 행동 1프레임 / 3줄: 행동 2프레임.
   hoe: 괭이 들어 올리기 → 내리찍기 / water: 물뿌리개 들기 → 기울여 물 붓기 / harvest: 허리 숙여 작물 잡기 → 뽑아서 가슴 앞에 들기
@@ -9,8 +9,9 @@
   carry: 물건 들고 걷기 A → B. 2·3줄 실루엣과 다리 초안은 기본 몸 걷기 A·B에서 가져옴(두 캐릭터, 4방향)
   sit: 의자에 앉기(의자는 그리지 않음) / 바닥에 앉기. 농부F 다리 초안 없음
   sword: 검 머리 위 뒤로 들기 → 앞으로 내려 베기
+  reel: 낚싯대 앞으로 내밀고 찌 기다리기 → 입질에 낚싯대 당겨 올리기 (fish 던지기 다음)
 도구가 16×32 밖으로 나가므로 프레임은 30×42칸, 발 아래 여백 4칸(정면에서 날·물이 발 앞 땅에 닿을 자리).
-결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword]
+결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword|reel]
 """
 import sys
 import numpy as np
@@ -139,6 +140,19 @@ ACTION = {
                      "Facing front, the blade is up behind one shoulder in row 2, and in row 3 the sword points toward the viewer and down, seen short, in front of the belly. "
                      "Facing back, the blade is up above one shoulder in row 2 and in row 3 the sword points away beyond the character, mostly hidden by the body. "
                      "Facing left and facing right, the sword swings from behind the head (row 2) to pointing forward and slightly down in front of the body (row 3); ")},
+    "reel": {"tool": "fishing rod", "no": "water, waves, fish, splashes, ripples, exclamation marks, motion lines",
+             "do": ("fishing after the cast, two frames that follow a casting animation, facing the same way as the frame at the top of its column. "
+                    "The fishing rod is a thin straight brown rod about 10 cells long with a small reel near the handle; "
+                    "a thin light gray fishing line runs from its tip down to a small red-and-white bobber on the ground in front of the character. "
+                    "The character holds the handle with both hands. "
+                    "Row 2 (waiting): the character stands still and relaxed, holding the rod out in front at waist height, "
+                    "the rod pointing forward and a little up, the line hanging slack from the tip down to the bobber resting on the floor line in front of the feet. "
+                    "Row 3 (pulling): a fish has bitten: the character pulls the rod up and back with both hands near the chest, "
+                    "the rod bent in a curve with its tip pulled down toward the bobber, the line pulled tight and straight down to the bobber, "
+                    "the body leaning back a little with the knees slightly bent, a determined face. "
+                    "Facing front, the rod points toward the viewer, seen short, and the bobber is just below and in front of the feet. "
+                    "Facing back, the rod points away beyond the character, mostly hidden by the body, the bobber hidden beyond the character. "
+                    "Facing left and facing right, the rod points forward in front of the body and the bobber is in front of the toes; ")},
     "harvest": {"tool": "turnip", "no": "soil, dirt clods, sparkles, motion lines",
                 "do": ("harvesting a crop by hand, a two-frame harvesting animation, facing the same way as the frame at the top of its column. "
                        "The crop is a turnip: a round white root with a purple top, about 4 cells wide, with three green leaves about 3 cells tall. "
