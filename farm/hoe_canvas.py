@@ -1,6 +1,6 @@
-"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확, 곡괭이질, 낚시, 도끼질, 아이템 들기, 들고 걷기, 앉기). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
+"""도구 행동 Gemini 캔버스(괭이질, 물뿌리개, 수확, 곡괭이질, 낚시, 도끼질, 아이템 들기, 들고 걷기, 앉기, 검 휘두르기). 캐릭터당 한 장, 3줄 × 4방향(정면, 뒷모습, 왼쪽, 오른쪽).
 
-  python farm/hoe_canvas.py [hoe|water|harvest|pick|fish|axe|hold|carry|sit] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
+  python farm/hoe_canvas.py [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword] [farmerM|farmerF]   (기본: hoe, 두 캐릭터) → canvas/{행동}_{who}.png, _{행동}_{who}.txt
 
 1줄: 기본 몸 대기(기준, 바꾸지 않음) / 2줄: 행동 1프레임 / 3줄: 행동 2프레임.
   hoe: 괭이 들어 올리기 → 내리찍기 / water: 물뿌리개 들기 → 기울여 물 붓기 / harvest: 허리 숙여 작물 잡기 → 뽑아서 가슴 앞에 들기
@@ -8,8 +8,9 @@
   axe: 도끼 어깨 뒤로 젖히기 → 허리 높이로 앞을 내리치기 / hold: 도구가 아닌 물건 들기(정면·뒤 머리 위, 옆 가슴 앞), 2줄 순무 · 3줄 물고기
   carry: 물건 들고 걷기 A → B. 2·3줄 실루엣과 다리 초안은 기본 몸 걷기 A·B에서 가져옴(두 캐릭터, 4방향)
   sit: 의자에 앉기(의자는 그리지 않음) / 바닥에 앉기. 농부F 다리 초안 없음
+  sword: 검 머리 위 뒤로 들기 → 앞으로 내려 베기
 도구가 16×32 밖으로 나가므로 프레임은 30×42칸, 발 아래 여백 4칸(정면에서 날·물이 발 앞 땅에 닿을 자리).
-결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe|hold|carry|sit]
+결과 읽기: python farm/read_hoe.py <결과.png> <farmerM|farmerF> [hoe|water|harvest|pick|fish|axe|hold|carry|sit|sword]
 """
 import sys
 import numpy as np
@@ -127,6 +128,17 @@ ACTION = {
                    "Facing front, the knees and feet point toward the viewer, the thighs seen short, and in row 3 the legs are seen short coming toward the viewer. "
                    "Facing back, the back and the back of the head are seen, the legs mostly hidden in front of the body. "
                    "Facing left and facing right, the body is seen from the side with the knees and legs pointing forward; ")},
+    "sword": {"tool": "sword", "no": "slash arcs, swooshes, sparkles, sparks, motion lines",
+              "do": ("swinging a sword, a two-frame slashing animation, facing the same way as the frame at the top of its column. "
+                     "The sword is a simple short sword: a straight light gray steel blade about 8 cells long and 1 to 2 cells wide, "
+                     "a small brown crossguard and a short brown grip; the character holds the grip with both hands. "
+                     "Row 2 (wind-up): the sword is raised up over one shoulder, both hands beside the head, the blade pointing up and back behind the head, "
+                     "the body twisting and leaning slightly back. "
+                     "Row 3 (slash): the sword is swung forward and down, the arms reach forward at chest height, "
+                     "the blade points forward and slightly down in front of the body, the body leaning forward a little. "
+                     "Facing front, the blade is up behind one shoulder in row 2, and in row 3 the sword points toward the viewer and down, seen short, in front of the belly. "
+                     "Facing back, the blade is up above one shoulder in row 2 and in row 3 the sword points away beyond the character, mostly hidden by the body. "
+                     "Facing left and facing right, the sword swings from behind the head (row 2) to pointing forward and slightly down in front of the body (row 3); ")},
     "harvest": {"tool": "turnip", "no": "soil, dirt clods, sparkles, motion lines",
                 "do": ("harvesting a crop by hand, a two-frame harvesting animation, facing the same way as the frame at the top of its column. "
                        "The crop is a turnip: a round white root with a purple top, about 4 cells wide, with three green leaves about 3 cells tall. "
